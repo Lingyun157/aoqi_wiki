@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>神运+ 角色池 · BP 候选</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#171c24; --panel2:#1e2530; --line:#2b3442;
+    --text:#e8edf4; --muted:#8d9aab; --gold:#e8b96a; --cyan:#6fd3d8;
+    --red:#e57373; --green:#7bc98a; --purple:#b79cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px}
+  header{padding:24px 28px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#141922,#0e1116)}
+  h1{margin:0;font-size:24px;letter-spacing:1px}
+  h1 span{color:var(--gold)}
+  .sub{color:var(--muted);margin-top:6px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;color:var(--muted)}
+  .stat b{color:var(--text);font-size:17px;margin-right:4px}
+  .notice{margin:16px 28px 0;padding:10px 14px;border:1px dashed #5c4b2e;background:#241f16;color:#e6c98f;border-radius:8px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:18px 28px;border-bottom:1px solid var(--line)}
+  input,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:8px 10px;outline:none}
+  input:focus,select:focus{border-color:var(--gold)}
+  input[type=search]{min-width:230px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+  .seg button{background:var(--panel2);color:var(--muted);border:0;padding:8px 14px;cursor:pointer}
+  .seg button.on{background:var(--gold);color:#201608;font-weight:700}
+  label.chk{display:flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer}
+  .count{margin-left:auto;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;padding:20px 28px 48px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;transition:.15s;min-height:190px;display:flex;flex-direction:column}
+  .card:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .portrait{width:100%;height:104px;border-radius:7px;background:radial-gradient(circle at 50% 30%,#2d3a4a,#151a22);object-fit:contain;image-rendering:auto}
+  .placeholder{display:flex;align-items:center;justify-content:center;font-size:34px;color:#4c5a6c}
+  .name{margin-top:9px;font-weight:700;font-size:13px;line-height:1.35}
+  .badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+  .tag{font-size:11px;padding:2px 6px;border-radius:5px;background:#26303d;color:var(--muted)}
+  .tag.era-shenyun{background:#3d2f1c;color:var(--gold)}
+  .tag.era-lingchu{background:#1e3540;color:var(--cyan)}
+  .role{margin-top:auto;padding-top:8px;font-size:11px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mask{position:fixed;inset:0;background:#000a;display:none;z-index:10}
+  .drawer{position:fixed;right:0;top:0;bottom:0;width:min(430px,92vw);background:var(--panel);border-left:1px solid var(--line);transform:translateX(105%);transition:.22s;overflow:auto;padding:22px;z-index:11}
+  .drawer.open{transform:none}
+  .mask.open{display:block}
+  .close{float:right;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer}
+  .dhead{display:flex;gap:14px;align-items:center;margin:6px 0 14px}
+  .dhead img{width:76px;height:76px;object-fit:contain;background:#202936;border-radius:10px}
+  .dhead h2{margin:0;font-size:19px}
+  .section{margin-top:18px}
+  .section h3{font-size:12px;color:var(--gold);letter-spacing:2px;margin:0 0 8px;text-transform:uppercase}
+  .kv{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;color:var(--muted);font-size:13px}
+  .kv b{color:var(--text);font-weight:500}
+  .skill{background:var(--panel2);border-left:2px solid var(--gold);padding:9px 11px;margin-bottom:9px;border-radius:0 6px 6px 0}
+  .skill b{color:var(--gold)}
+  .skill p{margin:5px 0 0;color:#b9c4d1;line-height:1.6;white-space:pre-wrap;font-size:12px}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+  .more{grid-column:1/-1;background:var(--panel2);border:1px solid var(--line);color:var(--gold);padding:11px;border-radius:8px;cursor:pointer}
+  .more:hover{border-color:var(--gold)}
+  @media(max-width:600px){header,.toolbar,.grid,.notice{padding-left:14px;padding-right:14px;margin-left:0;margin-right:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>奥奇传说 · <span>神运+ 角色池</span></h1>
+  <div class="sub">BP 系统候选池预览 · 仅浏览与筛选，不做禁用/选取判定</div>
+  <div class="stats" id="stats"></div>
+</header>
+<div class="notice">BP 规则待定：本页只提供角色范围与头像资产的可视化核对。规则确定后可直接复用 <code>data/characters.json</code> 接入选人逻辑。</div>
+<div class="toolbar">
+  <input type="search" id="q" placeholder="搜索精灵名称 / 定位 / 标签">
+  <div class="seg" id="eras">
+    <button data-v="all" class="on">全部时代</button><button data-v="神运">神运</button><button data-v="灵初">灵初</button>
+  </div>
+  <select id="element"><option value="">全部属性</option></select>
+  <select id="position"><option value="">全部站位</option><option>前排</option><option>后排</option></select>
+  <label class="chk"><input type="checkbox" id="onlyIcon"> 仅看有头像</label>
+  <span class="count" id="count"></span>
+</div>
+<div class="grid" id="grid"></div>
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer"></aside>
+
+<script src="data/pool.js"></script>
+<script>
+const POOL = window.BP_POOL || {meta:{},characters:[]};
+const $ = s => document.querySelector(s);
+const state = {q:'',era:'all',element:'',position:'',onlyIcon:false,shown:60};
+const esc = s => String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+$('#stats').innerHTML = [
+  ['候选角色', POOL.meta.total],
+  ['神运', POOL.meta.byEra && POOL.meta.byEra['神运']],
+  ['灵初', POOL.meta.byEra && POOL.meta.byEra['灵初']],
+  ['已有头像', POOL.meta.withIcon],
+].map(([k,v]) => `<div class="stat"><b>${v??0}</b>${k}</div>`).join('');
+
+const elements = [...new Set(POOL.characters.map(c=>c.element).filter(Boolean))].sort();
+$('#element').insertAdjacentHTML('beforeend', elements.map(e=>`<option>${esc(e)}</option>`).join(''));
+
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  return POOL.characters.filter(c=>{
+    if(state.era!=='all' && c.era!==state.era) return false;
+    if(state.element && c.element!==state.element) return false;
+    if(state.position && c.position!==state.position) return false;
+    if(state.onlyIcon && !c.hasIcon) return false;
+    if(q){
+      const hay = [c.displayName,c.name,c.roleText,c.element,(c.tags||[]).join(' ')].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+function render(){
+  const list = filtered();
+  $('#count').textContent = `显示 ${Math.min(state.shown,list.length)} / ${list.length}（共 ${POOL.meta.total}）`;
+  $('#grid').innerHTML = list.length ? list.slice(0,state.shown).map((c,i)=>`
+    <div class="card" data-i="${POOL.characters.indexOf(c)}">
+      ${c.hasIcon
+        ? `<img class="portrait" src="assets/icons/${esc(c.icon)}" alt="${esc(c.displayName)}" loading="lazy">`
+        : `<div class="portrait placeholder">${esc(c.displayName.slice(-1))}</div>`}
+      <div class="name">${esc(c.displayName)}</div>
+      <div class="badges">
+        <span class="tag ${c.era==='神运'?'era-shenyun':'era-lingchu'}">${c.era}</span>
+        ${c.element?`<span class="tag">${esc(c.element)}</span>`:''}
+        ${c.position?`<span class="tag">${esc(c.position)}</span>`:''}
+      </div>
+      <div class="role">${esc(c.roleText||'暂无定位说明')}</div>
+    </div>`).join('') + (list.length>state.shown ? '<button id="more" class="more">加载更多（剩余 '+(list.length-state.shown)+'）</button>' : '') : '<div class="empty">没有符合条件的角色</div>';
+  const more = $('#more');
+  if(more) more.onclick = () => { state.shown += 60; render(); };
+}
+function openDetail(i){
+  const c = POOL.characters[i];
+  $('#drawer').innerHTML = `<button class="close" onclick="closeDetail()">×</button>
+    <div class="dhead">
+      ${c.hasIcon?`<img src="assets/icons/${esc(c.icon)}" alt="">`:`<img alt="">`}
+      <div><h2>${esc(c.displayName)}</h2><div class="sub">ID ${c.id} · ${c.era}</div></div>
+    </div>
+    <div class="section"><h3>基础信息</h3><div class="kv">
+      <span>属性</span><b>${esc(c.element||'—')}${c.subElement?' / '+esc(c.subElement):''}</b>
+      <span>站位</span><b>${esc(c.position||'—')}</b>
+      <span>稀有度</span><b>${esc(c.rarity||'—')}</b>
+      <span>定位</span><b>${esc(c.roleText||'—')}</b>
+    </div></div>
+    ${(c.tags||[]).length?`<div class="section"><h3>机制标签</h3><div class="badges">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>`:''}
+    <div class="section"><h3>技能</h3>${(c.skills||[]).map(s=>`<div class="skill"><b>${esc(s.type)} · ${esc(s.name)}</b><p>${esc(s.description)}</p></div>`).join('')||'<div class="sub">暂无技能文本</div>'}</div>
+    ${c.description?`<div class="section"><h3>精灵背景</h3><div class="sub">${esc(c.description)}</div></div>`:''}
+    ${(c.altIds||[]).length?`<div class="section"><h3>同形态其他 ID</h3><div class="sub">${c.altIds.join(', ')}</div></div>`:''}`;
+  $('#drawer').classList.add('open'); $('#mask').classList.add('open');
+}
+function closeDetail(){ $('#drawer').classList.remove('open'); $('#mask').classList.remove('open'); }
+$('#grid').addEventListener('click', e => {
+  const card = e.target.closest('.card');
+  if(card) openDetail(Number(card.dataset.i));
+});
+$('#mask').addEventListener('click', closeDetail);
+const rerender = () => { state.shown=60; render(); };
+$('#q').addEventListener('input', e => { state.q=e.target.value; rerender(); });
+$('#eras').addEventListener('click', e => {
+  if(!e.target.dataset.v) return;
+  state.era=e.target.dataset.v;
+  [...$('#eras').children].forEach(b=>b.classList.toggle('on', b===e.target));
+  rerender();
+});
+$('#element').addEventListener('change', e => { state.element=e.target.value; rerender(); });
+$('#position').addEventListener('change', e => { state.position=e.target.value; rerender(); });
+$('#onlyIcon').addEventListener('change', e => { state.onlyIcon=e.target.checked; rerender(); });
+render();
+</script>
+</body>
+</html>
