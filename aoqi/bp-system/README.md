@@ -71,4 +71,31 @@ python bp-system/tools/build_pool.py
 
 - 时代判定依据：ID 顺序 星迹 → 神运 → 灵初，且灵初技能文本中出现「获得契约精灵的神运技效果」。
 - 「炫彩」为皮肤变体、神运已按要求移除，均未纳入主池；如需重新纳入，可在脚本的 `ERA_PREFIXES` 与前缀判断处扩展。
-- BP 规则、禁用/选取流程未实现，等待规则确定后基于 `characters.json` 接入。
+- 1v1 BP 系统已实现（见下节），`characters.json` 是其角色池数据源。
+
+## 1v1 BP 系统
+
+入口：`bp/index.html`。需通过本地 HTTP 服务打开，保证导播端与选手端共享 localStorage：
+
+```bash
+cd bp-system
+python -m http.server 8765
+```
+
+- 导播端：`http://127.0.0.1:8765/bp/index.html?view=director`
+- 选手 A：`http://127.0.0.1:8765/bp/index.html?view=A`
+- 选手 B：`http://127.0.0.1:8765/bp/index.html?view=B`
+
+**规则**
+- Ban：A/B 交替各 5 次（共 10 步）
+- Pick：蛇形 A→B→B→A→A→B… 各 7 次（共 14 步）
+- BP 阶段全局 120s 倒计时，超时自动选取未用精灵
+- 双方选择完成后进入布阵：120s 内各自把 7 只精灵放入 3×3 九宫格，支持拖拽或「点击选中→点击格子」放置/交换，超时自动填入
+- 同一精灵全场只能被禁用或选择一次
+
+**两端职责**
+- 导播端：开始 / 暂停 / 继续 / 强制下一步 / 直接进布阵 / 重置，实时查看双方禁用、选择、布阵与操作日志
+- 选手端：选择池只显示图标、ID、属性（附小字名称便于识别），仅在己方回合可拖拽或点击卡片，非己方回合锁定
+
+**文件**：`bp/rules.js`（纯规则引擎）、`bp/app.js`（界面与同步）、`bp/index.html`、`bp/style.css`、`bp/tests/rules.test.js`（运行 `node bp/tests/rules.test.js`）。
+多端通过 localStorage + storage 事件 + 400ms 轮询同步，同一浏览器不同标签页可同时使用。

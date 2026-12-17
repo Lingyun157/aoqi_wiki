@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奥奇传说 1v1 BP</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">奥奇 <b>BP</b> <span>1v1</span></div>
+  <nav class="views">
+    <button data-view="director">导播端</button>
+    <button data-view="A">选手 A</button>
+    <button data-view="B">选手 B</button>
+  </nav>
+  <div class="topright">
+    <div class="phase-chip" id="phaseChip">待开始</div>
+    <div class="clock" id="clock">02:00</div>
+  </div>
+</header>
+<div class="rulebar" id="rulebar">Ban：A/B 交替各 5 次　·　Pick：蛇形 A→B→B→A… 各 7 次　·　BP 120s　·　布阵 120s</div>
+
+<!-- ============ 导播端 ============ -->
+<section class="view" id="view-director">
+  <div class="director-grid">
+    <div class="team-panel side-a">
+      <div class="team-title"><span>A 方</span><small id="dirACount">0/7</small></div>
+      <div class="slot-label">禁用 BAN · 5</div>
+      <div class="slots ban-slots" id="dirABan"></div>
+      <div class="slot-label">选择 PICK · 7</div>
+      <div class="slots pick-slots" id="dirAPick"></div>
+    </div>
+
+    <div class="center-panel">
+      <div class="turn-info" id="dirTurn">点击「开始 BP」开始</div>
+      <div class="step-dots" id="stepDots"></div>
+      <div class="controls">
+        <button id="btnStart" class="primary">开始 BP</button>
+        <button id="btnPause">暂停</button>
+        <button id="btnSkip">强制下一步</button>
+        <button id="btnDeploy">直接进布阵</button>
+        <button id="btnReset" class="danger">重置</button>
+      </div>
+      <div class="log" id="dirLog"></div>
+    </div>
+
+    <div class="team-panel side-b">
+      <div class="team-title"><span>B 方</span><small id="dirBCount">0/7</small></div>
+      <div class="slot-label">禁用 BAN · 5</div>
+      <div class="slots ban-slots" id="dirBBan"></div>
+      <div class="slot-label">选择 PICK · 7</div>
+      <div class="slots pick-slots" id="dirBPick"></div>
+    </div>
+  </div>
+
+  <div class="board-stage" id="dirBoardStage" hidden>
+    <h3>双方布阵 · 3×3 九宫格</h3>
+    <div class="board-pair">
+      <div class="board-wrap side-a"><h4>A 方</h4><div class="board" id="dirBoardA"></div></div>
+      <div class="board-wrap side-b"><h4>B 方</h4><div class="board" id="dirBoardB"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 选手端 ============ -->
+<section class="view" id="view-player" hidden>
+  <div class="player-head">
+    <div>
+      <h2 id="playerTitle">选手 A</h2>
+      <div class="turn-info" id="playerTurn">等待开始</div>
+    </div>
+    <div class="side-switch">
+      <span>切换视角：</span>
+      <button data-side="A">A 方</button>
+      <button data-side="B">B 方</button>
+    </div>
+  </div>
+
+  <div class="player-slots">
+    <div class="team-panel mine">
+      <div class="team-title"><span>我方禁用</span><small id="myBanCount">0/5</small></div>
+      <div class="slots ban-slots" id="myBanSlots"></div>
+      <div class="team-title"><span>我方选择</span><small id="myPickCount">0/7</small></div>
+      <div class="slots pick-slots" id="myPickSlots"></div>
+    </div>
+    <div class="team-panel enemy">
+      <div class="team-title"><span>对方禁用</span><small id="oppBanCount">0/5</small></div>
+      <div class="slots ban-slots" id="oppBanSlots"></div>
+      <div class="team-title"><span>对方选择</span><small id="oppPickCount">0/7</small></div>
+      <div class="slots pick-slots" id="oppPickSlots"></div>
+    </div>
+  </div>
+
+  <div class="pool-section" id="poolSection">
+    <div class="pool-head">
+      <strong>选择池</strong>
+      <input type="search" id="poolSearch" placeholder="搜索 ID / 属性">
+      <select id="poolElement"><option value="">全部属性</option></select>
+      <span class="pool-count" id="poolCount"></span>
+      <span class="hint">拖动卡片或点击卡片完成禁用/选择</span>
+    </div>
+    <div class="pool-grid" id="poolGrid"></div>
+  </div>
+
+  <div class="deploy-stage" id="playerDeployStage" hidden>
+    <div class="deploy-head">
+      <strong>布阵阶段</strong>
+      <span>把 7 只已选精灵拖入九宫格（可拖动交换），120 秒内完成</span>
+    </div>
+    <div class="deploy-layout">
+      <div class="board-wrap"><h4>我的阵型 3×3</h4><div class="board" id="myBoard"></div></div>
+      <div class="bench-wrap"><h4>待布阵 <small id="benchCount">7</small></h4><div class="bench" id="myBench"></div></div>
+    </div>
+  </div>
+</section>
+
+<script src="../data/pool.js"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
