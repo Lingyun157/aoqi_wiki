@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""从奥奇传说本地资源中提取「神运及以后」精灵，生成 BP 系统可用的角色池与图标资产。
+"""从奥奇传说本地资源中提取「灵初时代」精灵，生成 BP 系统可用的角色池与图标资产。
 
 数据来源（全部为项目内已有文件，不联网）：
   - output/config/pet/petdictionarydata.json
@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BP_ROOT = os.path.dirname(HERE)
 ROOT = os.path.dirname(BP_ROOT)
 
-ERA_PREFIXES = ('神运', '灵初')
+ERA_PREFIXES = ('灵初',)
 OLD_MARK_RE = re.compile(r'[（(]旧[）)]\s*$')
 
 
@@ -104,7 +104,7 @@ def main():
         if not isinstance(v, list) or len(v) < 2:
             continue
         name = str(v[1])
-        m = re.match(r'^\[(神运|灵初)\]', name)
+        m = re.match(r'^\[(灵初)\]', name)
         if not m:
             continue
         era = m.group(1)
@@ -169,6 +169,12 @@ def main():
     data_dir = os.path.join(BP_ROOT, 'data')
     os.makedirs(icons_dir, exist_ok=True)
     os.makedirs(data_dir, exist_ok=True)
+
+    # 每次重建图标目录，避免角色池收窄后残留上一轮的无用图标占用空间
+    for fname in os.listdir(icons_dir):
+        fpath = os.path.join(icons_dir, fname)
+        if os.path.isfile(fpath) and fname.lower().endswith(('.webp', '.png')):
+            os.remove(fpath)
 
     copied = 0
     for entry, src in all_entries:

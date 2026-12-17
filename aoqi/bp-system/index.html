@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>神运+ 角色池 · BP 候选</title>
+<title>灵初角色池 · BP 候选</title>
 <style>
   :root{
     --bg:#0e1116; --panel:#171c24; --panel2:#1e2530; --line:#2b3442;
@@ -24,9 +24,6 @@
   input,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:8px 10px;outline:none}
   input:focus,select:focus{border-color:var(--gold)}
   input[type=search]{min-width:230px}
-  .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-  .seg button{background:var(--panel2);color:var(--muted);border:0;padding:8px 14px;cursor:pointer}
-  .seg button.on{background:var(--gold);color:#201608;font-weight:700}
   label.chk{display:flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer}
   .count{margin-left:auto;color:var(--muted)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;padding:20px 28px 48px}
@@ -37,7 +34,6 @@
   .name{margin-top:9px;font-weight:700;font-size:13px;line-height:1.35}
   .badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
   .tag{font-size:11px;padding:2px 6px;border-radius:5px;background:#26303d;color:var(--muted)}
-  .tag.era-shenyun{background:#3d2f1c;color:var(--gold)}
   .tag.era-lingchu{background:#1e3540;color:var(--cyan)}
   .role{margin-top:auto;padding-top:8px;font-size:11px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .mask{position:fixed;inset:0;background:#000a;display:none;z-index:10}
@@ -63,16 +59,13 @@
 </head>
 <body>
 <header>
-  <h1>奥奇传说 · <span>神运+ 角色池</span></h1>
+  <h1>奥奇传说 · <span>灵初角色池</span></h1>
   <div class="sub">BP 系统候选池预览 · 仅浏览与筛选，不做禁用/选取判定</div>
   <div class="stats" id="stats"></div>
 </header>
 <div class="notice">BP 规则待定：本页只提供角色范围与头像资产的可视化核对。规则确定后可直接复用 <code>data/characters.json</code> 接入选人逻辑。</div>
 <div class="toolbar">
   <input type="search" id="q" placeholder="搜索精灵名称 / 定位 / 标签">
-  <div class="seg" id="eras">
-    <button data-v="all" class="on">全部时代</button><button data-v="神运">神运</button><button data-v="灵初">灵初</button>
-  </div>
   <select id="element"><option value="">全部属性</option></select>
   <select id="position"><option value="">全部站位</option><option>前排</option><option>后排</option></select>
   <label class="chk"><input type="checkbox" id="onlyIcon"> 仅看有头像</label>
@@ -86,14 +79,14 @@
 <script>
 const POOL = window.BP_POOL || {meta:{},characters:[]};
 const $ = s => document.querySelector(s);
-const state = {q:'',era:'all',element:'',position:'',onlyIcon:false,shown:60};
+const state = {q:'',element:'',position:'',onlyIcon:false,shown:60};
 const esc = s => String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 $('#stats').innerHTML = [
   ['候选角色', POOL.meta.total],
-  ['神运', POOL.meta.byEra && POOL.meta.byEra['神运']],
   ['灵初', POOL.meta.byEra && POOL.meta.byEra['灵初']],
   ['已有头像', POOL.meta.withIcon],
+  ['缺头像', POOL.meta.total - POOL.meta.withIcon],
 ].map(([k,v]) => `<div class="stat"><b>${v??0}</b>${k}</div>`).join('');
 
 const elements = [...new Set(POOL.characters.map(c=>c.element).filter(Boolean))].sort();
@@ -102,7 +95,6 @@ $('#element').insertAdjacentHTML('beforeend', elements.map(e=>`<option>${esc(e)}
 function filtered(){
   const q = state.q.trim().toLowerCase();
   return POOL.characters.filter(c=>{
-    if(state.era!=='all' && c.era!==state.era) return false;
     if(state.element && c.element!==state.element) return false;
     if(state.position && c.position!==state.position) return false;
     if(state.onlyIcon && !c.hasIcon) return false;
@@ -123,7 +115,7 @@ function render(){
         : `<div class="portrait placeholder">${esc(c.displayName.slice(-1))}</div>`}
       <div class="name">${esc(c.displayName)}</div>
       <div class="badges">
-        <span class="tag ${c.era==='神运'?'era-shenyun':'era-lingchu'}">${c.era}</span>
+        <span class="tag era-lingchu">${c.era}</span>
         ${c.element?`<span class="tag">${esc(c.element)}</span>`:''}
         ${c.position?`<span class="tag">${esc(c.position)}</span>`:''}
       </div>
@@ -159,12 +151,6 @@ $('#grid').addEventListener('click', e => {
 $('#mask').addEventListener('click', closeDetail);
 const rerender = () => { state.shown=60; render(); };
 $('#q').addEventListener('input', e => { state.q=e.target.value; rerender(); });
-$('#eras').addEventListener('click', e => {
-  if(!e.target.dataset.v) return;
-  state.era=e.target.dataset.v;
-  [...$('#eras').children].forEach(b=>b.classList.toggle('on', b===e.target));
-  rerender();
-});
 $('#element').addEventListener('change', e => { state.element=e.target.value; rerender(); });
 $('#position').addEventListener('change', e => { state.position=e.target.value; rerender(); });
 $('#onlyIcon').addEventListener('change', e => { state.onlyIcon=e.target.checked; rerender(); });
