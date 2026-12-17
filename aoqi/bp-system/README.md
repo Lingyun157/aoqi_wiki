@@ -47,7 +47,7 @@ bp-system/
 | 字段 | 说明 |
 |------|------|
 | id | 精灵 raceId |
-| name / displayName | 原始名 / 去掉「（旧）」后缀的显示名 |
+| name / displayName | 原始名 / 去掉「[灵初]」前缀与「（旧）」后缀的显示名 |
 | era | 固定为 灵初 |
 | element / elementRaw / subElement | 主属性 / 原始属性串 / 副属性 |
 | position | 前排 / 后排 |
@@ -95,7 +95,10 @@ python -m http.server 8765
 
 **两端职责**
 - 导播端：开始 / 暂停 / 继续 / 强制下一步 / 直接进布阵 / 重置，实时查看双方禁用、选择、布阵与操作日志
-- 选手端：选择池只显示图标、ID、属性（附小字名称便于识别），仅在己方回合可拖拽或点击卡片，非己方回合锁定
+- 选手端：选择池卡片只显示 **头像、名字、属性**（无编号、无多余图标），仅在己方回合可拖拽或点击卡片，非己方回合锁定
 
-**文件**：`bp/rules.js`（纯规则引擎）、`bp/app.js`（界面与同步）、`bp/index.html`、`bp/style.css`、`bp/tests/rules.test.js`（运行 `node bp/tests/rules.test.js`）。
+**界面**：Vue 3 组件化实现（`pet-card` 组件复用），白底细线、左右对称的克制风格；`pool.js` 带数据指纹版本号，改数据后浏览器缓存自动失效。
+
+**文件**：`bp/rules.js`（纯规则引擎）、`bp/app.js`（Vue 界面与同步）、`bp/vendor/vue.global.prod.js`（本地 Vue 3.4.21）、`bp/index.html`、`bp/style.css`、`bp/tests/rules.test.js`（运行 `node bp/tests/rules.test.js`）。
 多端通过 localStorage + storage 事件 + 400ms 轮询同步，同一浏览器不同标签页可同时使用。
+注：多标签同时处于结束态时，重置可能被其他标签的同步覆盖——重置请只在一个标签页操作，或关闭其他标签页后再重置。

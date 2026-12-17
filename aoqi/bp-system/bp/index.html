@@ -7,115 +7,132 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">奥奇 <b>BP</b> <span>1v1</span></div>
-  <nav class="views">
-    <button data-view="director">导播端</button>
-    <button data-view="A">选手 A</button>
-    <button data-view="B">选手 B</button>
-  </nav>
-  <div class="topright">
-    <div class="phase-chip" id="phaseChip">待开始</div>
-    <div class="clock" id="clock">02:00</div>
-  </div>
-</header>
-<div class="rulebar" id="rulebar">Ban：A/B 交替各 5 次　·　Pick：蛇形 A→B→B→A… 各 7 次　·　BP 120s　·　布阵 120s</div>
-
-<!-- ============ 导播端 ============ -->
-<section class="view" id="view-director">
-  <div class="director-grid">
-    <div class="team-panel side-a">
-      <div class="team-title"><span>A 方</span><small id="dirACount">0/7</small></div>
-      <div class="slot-label">禁用 BAN · 5</div>
-      <div class="slots ban-slots" id="dirABan"></div>
-      <div class="slot-label">选择 PICK · 7</div>
-      <div class="slots pick-slots" id="dirAPick"></div>
+<div id="app" v-cloak>
+  <header class="topbar">
+    <div class="brand">奥奇 <b>BP</b></div>
+    <nav class="views">
+      <button v-for="t in viewTabs" :key="t.key" :class="{on:view===t.key}" @click="setView(t.key)">{{t.label}}</button>
+    </nav>
+    <div class="topright">
+      <span class="phase-chip" :class="{live:running}">{{phaseText}}</span>
+      <span class="clock" :class="{urgent:urgent}">{{clockText}}</span>
     </div>
+  </header>
 
-    <div class="center-panel">
-      <div class="turn-info" id="dirTurn">点击「开始 BP」开始</div>
-      <div class="step-dots" id="stepDots"></div>
-      <div class="controls">
-        <button id="btnStart" class="primary">开始 BP</button>
-        <button id="btnPause">暂停</button>
-        <button id="btnSkip">强制下一步</button>
-        <button id="btnDeploy">直接进布阵</button>
-        <button id="btnReset" class="danger">重置</button>
+  <div class="rulebar">Ban 各 5 · Pick 各 7 · BP 120s · 布阵 120s</div>
+  <div v-if="flashMsg" class="flash">{{flashMsg}}</div>
+
+  <!-- 导播端 -->
+  <section class="view" v-if="view==='director'">
+    <div class="director-grid">
+      <div class="team-panel side-a">
+        <div class="team-head"><span>选手 A</span><small>{{pick.A.length}} / 7</small></div>
+        <div class="slot-label">禁用</div>
+        <div class="slots ban-slots"><pet-card v-for="i in 5" :key="'ab'+i" :pet="at(ban.A,i-1)" banned></pet-card></div>
+        <div class="slot-label">选择</div>
+        <div class="slots pick-slots"><pet-card v-for="i in 7" :key="'ap'+i" :pet="at(pick.A,i-1)"></pet-card></div>
       </div>
-      <div class="log" id="dirLog"></div>
+
+      <div class="center-panel">
+        <div class="turn-info">{{turnText}}</div>
+        <div class="controls">
+          <button class="primary" :disabled="phase!=='idle'" @click="start">开始 BP</button>
+          <button :disabled="!canPause" @click="togglePause">{{running?'暂停':'继续'}}</button>
+          <button :disabled="!canAct" @click="skip">强制下一步</button>
+          <button :disabled="!canAct" @click="toDeploy">进入布阵</button>
+          <button class="danger" @click="reset">重置</button>
+        </div>
+        <div class="log"><div v-for="(l,i) in reversedLog" :key="i">{{l.time}} {{l.text}}</div></div>
+      </div>
+
+      <div class="team-panel side-b">
+        <div class="team-head"><span>选手 B</span><small>{{pick.B.length}} / 7</small></div>
+        <div class="slot-label">禁用</div>
+        <div class="slots ban-slots"><pet-card v-for="i in 5" :key="'bb'+i" :pet="at(ban.B,i-1)" banned></pet-card></div>
+        <div class="slot-label">选择</div>
+        <div class="slots pick-slots"><pet-card v-for="i in 7" :key="'bp'+i" :pet="at(pick.B,i-1)"></pet-card></div>
+      </div>
     </div>
 
-    <div class="team-panel side-b">
-      <div class="team-title"><span>B 方</span><small id="dirBCount">0/7</small></div>
-      <div class="slot-label">禁用 BAN · 5</div>
-      <div class="slots ban-slots" id="dirBBan"></div>
-      <div class="slot-label">选择 PICK · 7</div>
-      <div class="slots pick-slots" id="dirBPick"></div>
+    <div class="board-stage" v-if="isDeploy">
+      <h3>双方布阵</h3>
+      <div class="board-pair">
+        <div class="board-wrap"><h4>选手 A</h4><div class="board">
+          <div v-for="i in 9" :key="'ba'+i" class="cell"><pet-card :pet="at(deploy.A,i-1)"></pet-card></div>
+        </div></div>
+        <div class="board-wrap"><h4>选手 B</h4><div class="board">
+          <div v-for="i in 9" :key="'bb2'+i" class="cell"><pet-card :pet="at(deploy.B,i-1)"></pet-card></div>
+        </div></div>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="board-stage" id="dirBoardStage" hidden>
-    <h3>双方布阵 · 3×3 九宫格</h3>
-    <div class="board-pair">
-      <div class="board-wrap side-a"><h4>A 方</h4><div class="board" id="dirBoardA"></div></div>
-      <div class="board-wrap side-b"><h4>B 方</h4><div class="board" id="dirBoardB"></div></div>
+  <!-- 选手端 -->
+  <section class="view" v-else>
+    <div class="player-head">
+      <h2>选手 {{view}}</h2>
+      <div class="side-switch">
+        <button v-for="s in ['A','B']" :key="s" :class="{on:view===s}" @click="setView(s)">{{s}} 方</button>
+      </div>
     </div>
-  </div>
-</section>
+    <div class="turn-info player-turn">{{playerTurnText}}</div>
 
-<!-- ============ 选手端 ============ -->
-<section class="view" id="view-player" hidden>
-  <div class="player-head">
-    <div>
-      <h2 id="playerTitle">选手 A</h2>
-      <div class="turn-info" id="playerTurn">等待开始</div>
+    <div class="player-slots">
+      <div class="team-panel mine">
+        <div class="team-head"><span>我方</span><small>{{pick[view].length}} / 7</small></div>
+        <div class="slot-label">禁用</div>
+        <div class="slots ban-slots" @dragover.prevent @drop.prevent="onSlotDrop($event,'ban')">
+          <pet-card v-for="i in 5" :key="'mb'+i" :pet="at(ban[view],i-1)" banned></pet-card>
+        </div>
+        <div class="slot-label">选择</div>
+        <div class="slots pick-slots" @dragover.prevent @drop.prevent="onSlotDrop($event,'pick')">
+          <pet-card v-for="i in 7" :key="'mp'+i" :pet="at(pick[view],i-1)"></pet-card>
+        </div>
+      </div>
+      <div class="team-panel enemy">
+        <div class="team-head"><span>对方</span><small>{{pick[opp].length}} / 7</small></div>
+        <div class="slot-label">禁用</div>
+        <div class="slots ban-slots"><pet-card v-for="i in 5" :key="'ob'+i" :pet="at(ban[opp],i-1)" banned></pet-card></div>
+        <div class="slot-label">选择</div>
+        <div class="slots pick-slots"><pet-card v-for="i in 7" :key="'op'+i" :pet="at(pick[opp],i-1)"></pet-card></div>
+      </div>
     </div>
-    <div class="side-switch">
-      <span>切换视角：</span>
-      <button data-side="A">A 方</button>
-      <button data-side="B">B 方</button>
-    </div>
-  </div>
 
-  <div class="player-slots">
-    <div class="team-panel mine">
-      <div class="team-title"><span>我方禁用</span><small id="myBanCount">0/5</small></div>
-      <div class="slots ban-slots" id="myBanSlots"></div>
-      <div class="team-title"><span>我方选择</span><small id="myPickCount">0/7</small></div>
-      <div class="slots pick-slots" id="myPickSlots"></div>
+    <div class="pool-section" v-if="!isDeploy">
+      <div class="pool-head">
+        <strong>选择池</strong>
+        <input type="search" v-model="query" placeholder="搜索名字 / 属性">
+        <select v-model="element"><option value="">全部属性</option><option v-for="e in elements" :key="e">{{e}}</option></select>
+        <span class="pool-count">{{availableCount}} / {{pool.length}}</span>
+      </div>
+      <div class="pool-grid">
+        <pet-card v-for="c in filteredPool" :key="c.id" :pet="c" :locked="used.has(c.id)"
+                  :drag="!used.has(c.id)" @click="onPoolClick(c)" @dragstart="onPoolDrag($event,c)"></pet-card>
+      </div>
     </div>
-    <div class="team-panel enemy">
-      <div class="team-title"><span>对方禁用</span><small id="oppBanCount">0/5</small></div>
-      <div class="slots ban-slots" id="oppBanSlots"></div>
-      <div class="team-title"><span>对方选择</span><small id="oppPickCount">0/7</small></div>
-      <div class="slots pick-slots" id="oppPickSlots"></div>
-    </div>
-  </div>
 
-  <div class="pool-section" id="poolSection">
-    <div class="pool-head">
-      <strong>选择池</strong>
-      <input type="search" id="poolSearch" placeholder="搜索 ID / 属性">
-      <select id="poolElement"><option value="">全部属性</option></select>
-      <span class="pool-count" id="poolCount"></span>
-      <span class="hint">拖动卡片或点击卡片完成禁用/选择</span>
+    <div class="deploy-stage" v-else>
+      <div class="deploy-head"><strong>布阵阶段</strong><span>拖动精灵入位，120 秒内完成</span></div>
+      <div class="deploy-layout">
+        <div class="board-wrap"><h4>我的阵型</h4><div class="board">
+          <div v-for="i in 9" :key="'cell'+i" class="cell" :class="{over:overCell===i-1}"
+               @dragover.prevent="overCell=i-1" @dragleave="overCell=null" @drop.prevent="onCellDrop($event,i-1)" @click="onCellClick(i-1)">
+            <pet-card :pet="at(deploy[view],i-1)" :drag="at(deploy[view],i-1)!==null" :selected="selectedId!==null&&selectedId===deploy[view][i-1]"></pet-card>
+          </div>
+        </div></div>
+        <div class="bench-wrap">
+          <h4>待布阵 <small>{{bench.length}}</small></h4>
+          <div class="bench">
+            <pet-card v-for="id in bench" :key="id" :pet="charMap[id]" drag :selected="selectedId===id" @click="selectedId=id" @dragstart="onBenchDrag($event,id)"></pet-card>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="pool-grid" id="poolGrid"></div>
-  </div>
+  </section>
+</div>
 
-  <div class="deploy-stage" id="playerDeployStage" hidden>
-    <div class="deploy-head">
-      <strong>布阵阶段</strong>
-      <span>把 7 只已选精灵拖入九宫格（可拖动交换），120 秒内完成</span>
-    </div>
-    <div class="deploy-layout">
-      <div class="board-wrap"><h4>我的阵型 3×3</h4><div class="board" id="myBoard"></div></div>
-      <div class="bench-wrap"><h4>待布阵 <small id="benchCount">7</small></h4><div class="bench" id="myBench"></div></div>
-    </div>
-  </div>
-</section>
-
-<script src="../data/pool.js"></script>
+<script src="vendor/vue.global.prod.js"></script>
+<script src="../data/pool.js?v=8c6b61be?v=8c6b61be"></script>
 <script src="rules.js"></script>
 <script src="app.js"></script>
 </body>

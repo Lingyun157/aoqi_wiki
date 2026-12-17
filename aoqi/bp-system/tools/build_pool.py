@@ -128,10 +128,13 @@ def main():
         tags = [t for t in tags_raw.split('#') if t]
 
         src, icon_name = find_icon(race_id)
+        # 同池全部为灵初，去掉冗余的时代前缀与旧版标记，得到纯净展示名
+        short_name = OLD_MARK_RE.sub('', m.group(0)).strip()
+        short_name = name[len(m.group(0)):].strip() or short_name
         entry = {
             'id': race_id,
             'name': name,
-            'displayName': OLD_MARK_RE.sub('', name),
+            'displayName': short_name,
             'era': era,
             'isOld': is_old,
             'element': element['main'],
@@ -200,6 +203,20 @@ def main():
         f.write('window.BP_POOL = ')
         json.dump({'meta': meta, 'characters': pool}, f, ensure_ascii=False, separators=(',', ':'))
         f.write(';\n')
+
+    # 用数据指纹作为版本号，浏览器缓存自动失效（避免改数据后界面仍是旧的）
+    import hashlib
+    stamp = hashlib.md5(json.dumps(pool, ensure_ascii=False).encode('utf-8')).hexdigest()[:8]
+    html_path = os.path.join(BP_ROOT, 'bp', 'index.html')
+    if os.path.isfile(html_path):
+        with open(html_path, encoding='utf-8') as f:
+            html = f.read()
+        new_html = re.sub(r'(data/pool\.js\?v=)[0-9a-f]+', r'\g<1>' + stamp, html)
+        if new_html == html:
+            new_html = html.replace('../data/pool.js', '../data/pool.js?v=' + stamp)
+        if new_html != html:
+            with open(html_path, 'w', encoding='utf-8') as f:
+                f.write(new_html)
 
     print(json.dumps(meta, ensure_ascii=False, indent=2))
     print('输出目录:', BP_ROOT)
