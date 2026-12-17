@@ -1,0 +1,112 @@
+/* 奥奇 1v1 BP · 前端公共层：房间连接、状态同步、精灵卡组件 */
+(function () {
+  'use strict';
+
+  const R = window.BPRules;
+  const POOL = window.BP_POOL.characters;
+  const CHAR = Object.fromEntries(POOL.map(c => [c.id, c]));
+  const ICON_BASE = '../assets/icons/';
+
+  /* ---------- 网络 ---------- */
+  async function request(method, url, body) {
+    const res = await fetch(url, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined
+    });
+    let data = {};
+    try { data = await res.json(); } catch (e) { /* 非 JSON 响应 */ }
+    if (!res.ok) throw new Error(data.error || '请求失败');
+    return data;
+  }
+
+  function createRoom() { return request('POST', '/api/room'); }
+  function joinRoom(key) { return request('POST', '/api/join', { key }); }
+  function roomInfo() { return request('GET', '/api/info'); }
+  function sendControl(code, token, cmd) { return request('POST', '/api/room/' + code + '/control', { token, cmd }); }
+  function sendAction(code, token, type, id) { return request('POST', '/api/room/' + code + '/action', { token, type, id }); }
+  function sendDeploy(code, token, id, index) { return request('POST', '/api/room/' + code + '/deploy', { token, id, index }); }
+
+  /* 实时通道：SSE 推送 + 断线自动重连 + 兜底轮询 */
+  function connect(code, token, onSnapshot, onStatus) {
+    let es = null;
+    let closed = false;
+    let retry = 0;
+    const url = '/api/room/' + code + '/stream?token=' + encodeURIComponent(token);
+
+    function open() {
+      if (closed) return;
+      es = new EventSource(url);
+      es.onopen = () => { retry = 0; onStatus && onStatus(true); };
+      es.onmessage = e => {
+        try { onSnapshot(JSON.parse(e.data)); } catch (err) { /* 忽略坏帧 */ }
+      };
+      es.onerror = () => {
+        onStatus && onStatus(false);
+        es.close();
+        if (closed) return;
+        retry = Math.min(retry + 1, 6);
+        setTimeout(open, 400 * retry);
+      };
+    }
+    open();
+
+    // 兜底：SSE 异常时也能拿到状态
+    const poll = setInterval(async () => {
+      if (closed) return;
+      try {
+        const data = await request('GET', '/api/room/' + code + '/state?token=' + encodeURIComponent(token));
+        onSnapshot(data);
+      } catch (e) { /* 轮询失败静默 */ }
+    }, 3000);
+
+    return { close() { closed = true; clearInterval(poll); if (es) es.close(); } };
+  }
+
+  /* ---------- 展示辅助 ---------- */
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.round(sec));
+    return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  }
+
+  /* 服务端时间与本地时间的偏差，用于把 deadline 换算成本地倒计时 */
+  function makeClock() {
+    let offset = 0;
+    return {
+      sync(serverTime) { if (serverTime) offset = serverTime - Date.now(); },
+      remaining(state) { return R.remaining(state, Date.now() + offset); }
+    };
+  }
+
+  /* ---------- 精灵卡：仅头像 + 名字 + 属性 ---------- */
+  const petCard = {
+    name: 'pet-card',
+    props: {
+      pet: { type: Object, default: null },
+      banned: { type: Boolean, default: false },
+      locked: { type: Boolean, default: false },
+      drag: { type: Boolean, default: false },
+      selected: { type: Boolean, default: false }
+    },
+    template: `
+      <div class="pet" :class="{banned, locked, drag, sel: selected, empty: !pet}" :draggable="drag ? 'true' : 'false'" :title="pet ? pet.displayName : ''">
+        <div class="face">
+          <template v-if="pet">
+            <img v-if="pet.icon" :src="ICON_BASE + pet.icon" :alt="pet.displayName" draggable="false">
+            <span v-else class="ph"></span>
+          </template>
+        </div>
+        <template v-if="pet">
+          <div class="nm">{{ pet.displayName }}</div>
+          <div class="el">{{ pet.element }}</div>
+        </template>
+      </div>`,
+    setup() { return { ICON_BASE }; }
+  };
+
+  window.BP = {
+    R, POOL, CHAR,
+    createRoom, joinRoom, roomInfo, sendControl, sendAction, sendDeploy, connect,
+    fmtClock, makeClock, petCard
+  };
+})();

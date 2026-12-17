@@ -20,6 +20,7 @@ let id = 1000;
 for (let i=0;i<24;i++){
   const t = R.currentTurn(s);
   assert(t, 'step '+i+' missing turn');
+  if (i === 10) assert.strictEqual(s.phase,'pick','第 11 步起应进入 pick 阶段');
   const res = R.applyAction(s, t.side, t.action, id++, now, pool);
   assert(res.ok, res.error);
   s = res.state;

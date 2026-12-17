@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BP · 导播</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" v-cloak class="page">
+
+  <header class="masthead">
+    <div class="room">
+      <div class="room-code">{{ room.code }}</div>
+      <div class="invites">
+        <button class="link" v-for="s in ['A','B']" :key="s" @click="copyInvite(s)">
+          <span class="who">{{ s }}</span>
+          <span class="url">{{ inviteUrl(s) }}</span>
+        </button>
+      </div>
+    </div>
+    <div class="clock" :class="{urgent: urgent}">{{ clockText }}</div>
+  </header>
+
+  <p class="status">{{ statusText }}</p>
+
+  <section class="stage">
+    <div class="side" v-for="s in ['A','B']" :key="s" :class="'side-' + s.toLowerCase()">
+      <div class="side-head">
+        <span class="side-name">{{ s }}</span>
+        <span class="side-count">{{ state.pick[s].length }} / 7</span>
+      </div>
+      <div class="row row-ban">
+        <pet-card v-for="i in 5" :key="s + 'b' + i" :pet="at(state.ban[s], i - 1)" banned></pet-card>
+      </div>
+      <div class="row row-pick">
+        <pet-card v-for="i in 7" :key="s + 'p' + i" :pet="at(state.pick[s], i - 1)"></pet-card>
+      </div>
+    </div>
+  </section>
+
+  <section class="actions">
+    <button class="pill solid" :disabled="state.phase !== 'idle'" @click="control('start')">开始</button>
+    <button class="pill" :disabled="!canPause" @click="control(running ? 'pause' : 'resume')">{{ running ? '暂停' : '继续' }}</button>
+    <button class="pill" :disabled="!canAct" @click="control('skip')">跳过</button>
+    <button class="pill" :disabled="!canAct" @click="control('toDeploy')">布阵</button>
+    <button class="pill quiet" @click="control('reset')">重置</button>
+  </section>
+
+  <section class="boards" v-if="isDeploy">
+    <div class="board-block" v-for="s in ['A','B']" :key="s + 'board'">
+      <div class="board-title">{{ s }}</div>
+      <div class="board">
+        <div class="cell" v-for="i in 9" :key="s + 'c' + i">
+          <pet-card :pet="at(state.deploy[s], i - 1)"></pet-card>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feed">
+    <div v-for="(l, i) in feed" :key="i">{{ l }}</div>
+  </section>
+
+  <div class="toast" v-if="toast">{{ toast }}</div>
+</div>
+
+<script src="vendor/vue.global.prod.js"></script>
+<script src="../data/pool.js?v=8c6b61be"></script>
+<script src="rules.js"></script>
+<script src="common.js"></script>
+<script src="director.js"></script>
+</body>
+</html>

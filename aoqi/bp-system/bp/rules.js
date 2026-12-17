@@ -95,6 +95,8 @@
       next.phase = 'deploy';
       startTimer(next, 'deploy', DEPLOY_DURATION, now);
       next.log.push({ t: now, text: 'BP 完成，进入布阵阶段（120s）' });
+    } else if (next.phase === 'ban' && ORDER[next.step].action === 'pick') {
+      next.phase = 'pick';
     }
   }
 

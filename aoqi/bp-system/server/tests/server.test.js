@@ -1,0 +1,210 @@
+/* 房间服务器接口测试：node server/tests/server.test.js */
+'use strict';
+
+const assert = require('assert');
+const http = require('http');
+const { createServer } = require('../server.js');
+
+const director = createServer('director');
+const player = createServer('player');
+
+function listen(server) {
+  return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
+}
+
+async function call(port, method, urlPath, body) {
+  const res = await fetch('http://127.0.0.1:' + port + urlPath, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const json = await res.json();
+  return { status: res.status, json };
+}
+
+function openStream(port, urlPath) {
+  return new Promise((resolve, reject) => {
+    const req = http.get({ host: '127.0.0.1', port, path: urlPath }, res => {
+      let buf = '';
+      const queue = [];
+      const waiters = [];
+      res.setEncoding('utf8');
+      res.on('data', chunk => {
+        buf += chunk;
+        const parts = buf.split('\n\n');
+        buf = parts.pop();
+        for (const part of parts) {
+          if (!part.startsWith('data: ')) continue;
+          const payload = JSON.parse(part.slice(6));
+          const w = waiters.shift();
+          if (w) w(payload); else queue.push(payload);
+        }
+      });
+      resolve({
+        next: () => (queue.length ? Promise.resolve(queue.shift()) : new Promise(r => waiters.push(r))),
+        close: () => req.destroy()
+      });
+    });
+    req.on('error', reject);
+  });
+}
+
+(async () => {
+  const dPort = await listen(director);
+  const pPort = await listen(player);
+  let passed = 0;
+  const ok = name => { passed++; console.log('  ✓ ' + name); };
+
+  // 1. 建房
+  const created = await call(dPort, 'POST', '/api/room');
+  assert.strictEqual(created.status, 200);
+  const { code, token: dToken, keys } = created.json;
+  assert.match(code, /^\d{4}$/);
+  assert.ok(keys.A && keys.B && keys.A !== keys.B);
+  assert.strictEqual(created.json.state.phase, 'idle');
+  ok('导播建房返回房间码与双方邀请码');
+
+  // 2. 错误邀请码被拒
+  const badJoin = await call(pPort, 'POST', '/api/join', { key: 'WRONGKEY' });
+  assert.strictEqual(badJoin.status, 404);
+  ok('错误邀请码被拒绝');
+
+  // 3. 选手加入
+  const joinA = await call(pPort, 'POST', '/api/join', { key: keys.A });
+  const joinB = await call(pPort, 'POST', '/api/join', { key: keys.B });
+  assert.strictEqual(joinA.status, 200);
+  assert.strictEqual(joinB.status, 200);
+  assert.strictEqual(joinA.json.side, 'A');
+  assert.strictEqual(joinB.json.side, 'B');
+  assert.notStrictEqual(joinA.json.token, joinB.json.token);
+  const aToken = joinA.json.token;
+  const bToken = joinB.json.token;
+  ok('A/B 凭各自邀请码加入并各得令牌');
+
+  // 4. 邀请码决定阵营，不能跨阵营
+  const cross = await call(pPort, 'POST', '/api/join', { key: keys.B, side: 'A' });
+  assert.strictEqual(cross.json.side, 'B');
+  ok('邀请码与阵营绑定，无法跨阵营加入');
+
+  // 5. 无令牌不能操作
+  const noAuth = await call(pPort, 'POST', '/api/room/' + code + '/action', { type: 'ban', id: 6481 });
+  assert.strictEqual(noAuth.status, 401);
+  ok('无令牌操作被拒绝');
+
+  // 6. SSE 推送
+  const stream = await openStream(dPort, '/api/room/' + code + '/stream?token=' + dToken);
+  const first = await stream.next();
+  assert.strictEqual(first.room.code, code);
+  assert.strictEqual(first.room.joined.A, true);
+  ok('SSE 首帧返回房间快照');
+
+  // 7. 导播开始
+  const started = await call(dPort, 'POST', '/api/room/' + code + '/control', { token: dToken, cmd: 'start' });
+  assert.strictEqual(started.status, 200);
+  assert.strictEqual(started.json.state.phase, 'ban');
+  const pushed = await stream.next();
+  assert.strictEqual(pushed.state.phase, 'ban');
+  ok('导播开始 BP 并实时推送到客户端');
+
+  // 8. 选手不能越权控制
+  const illegal = await call(pPort, 'POST', '/api/room/' + code + '/control', { token: aToken, cmd: 'reset' });
+  assert.strictEqual(illegal.status, 403);
+  ok('选手无法执行导播指令');
+
+  // 9. 非己方回合被拒
+  const wrongTurn = await call(pPort, 'POST', '/api/room/' + code + '/action', { token: bToken, type: 'ban', id: 6481 });
+  assert.strictEqual(wrongTurn.status, 400);
+  ok('非己方回合操作被拒绝');
+
+  // 10. 正常 ban/pick 全流程（走完 24 步）
+  const pool = require('../../data/characters.json');
+  let nextId = 0;
+  const order = require('../../bp/rules.js').ORDER;
+  for (let i = 0; i < order.length; i++) {
+    const turn = order[i];
+    const tok = turn.side === 'A' ? aToken : bToken;
+    while (nextId < pool.length) {
+      const id = pool[nextId].id;
+      const res = await call(pPort, 'POST', '/api/room/' + code + '/action', { token: tok, type: turn.action, id });
+      nextId++;
+      if (res.status === 200) break;
+      if (res.status !== 400) throw new Error('意外状态 ' + res.status);
+    }
+  }
+  const afterBp = await call(dPort, 'GET', '/api/room/' + code + '/state?token=' + dToken);
+  assert.strictEqual(afterBp.json.state.phase, 'deploy');
+  assert.strictEqual(afterBp.json.state.pick.A.length, 7);
+  assert.strictEqual(afterBp.json.state.pick.B.length, 7);
+  ok('24 步 BP 走完自动进入布阵阶段');
+
+  // 11. 布阵：不能放对方精灵
+  const wrongPet = await call(pPort, 'POST', '/api/room/' + code + '/deploy', {
+    token: aToken, id: afterBp.json.state.pick.B[0], index: 0
+  });
+  assert.strictEqual(wrongPet.status, 400);
+  ok('不能把对方精灵放进己方阵型');
+
+  // 12. 双方布阵完成 → 结束
+  const st = afterBp.json.state;
+  for (const side of ['A', 'B']) {
+    const tok = side === 'A' ? aToken : bToken;
+    for (let i = 0; i < 7; i++) {
+      const res = await call(pPort, 'POST', '/api/room/' + code + '/deploy', { token: tok, id: st.pick[side][i], index: i });
+      assert.strictEqual(res.status, 200);
+    }
+  }
+  const done = await call(dPort, 'GET', '/api/room/' + code + '/state?token=' + dToken);
+  assert.strictEqual(done.json.state.phase, 'done');
+  ok('双方布阵完成后 BP 结束');
+
+  // 13. 重置后可再来一局，席位保留
+  const reset = await call(dPort, 'POST', '/api/room/' + code + '/control', { token: dToken, cmd: 'reset' });
+  assert.strictEqual(reset.json.state.phase, 'idle');
+  const rejoin = await call(pPort, 'POST', '/api/join', { key: keys.A });
+  assert.strictEqual(rejoin.json.token, aToken);
+  ok('重置后选手凭邀请码回到原席位');
+
+  // 14. 过期房间
+  const gone = await call(pPort, 'POST', '/api/join', { key: 'ABCD1234' });
+  assert.strictEqual(gone.status, 404);
+  ok('不存在的房间返回 404');
+
+  // 15. 静态页面
+  const page = await fetch('http://127.0.0.1:' + dPort + '/');
+  assert.strictEqual(page.status, 200);
+  const html = await page.text();
+  assert.ok(html.includes('director.js'));
+  const playerPage = await fetch('http://127.0.0.1:' + pPort + '/');
+  assert.ok((await playerPage.text()).includes('player.js'));
+  ok('两个端口分别提供导播端与选手端页面');
+
+  // 16. 超时由服务端推进（选手端全部掉线也不影响）
+  const { rooms } = require('../server.js');
+  await call(dPort, 'POST', '/api/room/' + code + '/control', { token: dToken, cmd: 'start' });
+  const before = rooms.get(code).state;
+  assert.strictEqual(before.step, 0);
+  rooms.get(code).state.timer.deadline = Date.now() - 1;
+  await new Promise(r => setTimeout(r, 600));
+  const afterTimeout = await call(dPort, 'GET', '/api/room/' + code + '/state?token=' + dToken);
+  assert.strictEqual(afterTimeout.json.state.phase, 'deploy');
+  assert.strictEqual(afterTimeout.json.state.pick.A.length, 7);
+  assert.strictEqual(afterTimeout.json.state.pick.B.length, 7);
+  ok('BP 计时到期后由服务端自动补完并进入布阵');
+
+  // 17. 布阵超时自动入位
+  rooms.get(code).state.timer.deadline = Date.now() - 1;
+  await new Promise(r => setTimeout(r, 600));
+  const afterDeploy = await call(dPort, 'GET', '/api/room/' + code + '/state?token=' + dToken);
+  assert.strictEqual(afterDeploy.json.state.phase, 'done');
+  assert.strictEqual(afterDeploy.json.state.deploy.A.filter(x => x != null).length, 7);
+  ok('布阵计时到期后剩余精灵自动入位');
+
+  stream.close();
+  director.close();
+  player.close();
+  console.log('\n全部通过：' + passed + ' 项');
+  process.exit(0);
+})().catch(err => {
+  console.error('测试失败：', err);
+  process.exit(1);
+});

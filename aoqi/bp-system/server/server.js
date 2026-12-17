@@ -1,0 +1,362 @@
+/* 奥奇 1v1 BP · 房间服务器（零依赖，Node 内置 http + SSE）
+ *
+ * 导播的电脑运行本服务，选手用局域网其它电脑访问：
+ *   导播端  http://<导播IP>:8765/
+ *   选手端  http://<导播IP>:8766/
+ *
+ * 服务端是唯一权威：规则由 rules.js 在服务端推进，超时也由服务端判定，
+ * 客户端只负责渲染与提交操作，任何一台电脑掉线都不会影响比赛。
+ */
+'use strict';
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const crypto = require('crypto');
+const R = require('../bp/rules.js');
+
+const ROOT = path.resolve(__dirname, '..');
+const DIRECTOR_PORT = Number(process.env.BP_DIRECTOR_PORT || 8765);
+const PLAYER_PORT = Number(process.env.BP_PLAYER_PORT || 8766);
+const HOST = process.env.BP_HOST || '0.0.0.0';
+const ROOM_TTL = 6 * 60 * 60 * 1000;
+
+const pool = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'characters.json'), 'utf8'));
+const POOL_IDS = new Set(pool.map(c => c.id));
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon'
+};
+
+/* ---------- 房间 ---------- */
+const rooms = new Map();
+
+function newToken() { return crypto.randomBytes(16).toString('hex'); }
+function newKey() { return crypto.randomBytes(4).toString('hex').toUpperCase(); }
+
+function makeCode() {
+  for (;;) {
+    const code = String(crypto.randomInt(1000, 10000));
+    if (!rooms.has(code)) return code;
+  }
+}
+
+function createRoom() {
+  const code = makeCode();
+  const room = {
+    code,
+    state: R.initialState(),
+    directorToken: newToken(),
+    // 席位在建房时就生成邀请码，导播可立即把两条链接发给两位选手
+    seats: {
+      A: { key: newKey(), token: null },
+      B: { key: newKey(), token: null }
+    },
+    clients: new Set(),
+    touchedAt: Date.now()
+  };
+  rooms.set(code, room);
+  return room;
+}
+
+function publicRoom(room) {
+  return {
+    code: room.code,
+    joined: { A: !!room.seats.A.token, B: !!room.seats.B.token },
+    serverTime: Date.now()
+  };
+}
+
+function roleOf(room, token) {
+  if (!token) return null;
+  if (token === room.directorToken) return { role: 'director' };
+  for (const side of ['A', 'B']) {
+    if (room.seats[side].token && room.seats[side].token === token) return { role: 'player', side };
+  }
+  return null;
+}
+
+function snapshot(room) {
+  return { room: publicRoom(room), state: room.state };
+}
+
+function broadcast(room) {
+  const payload = 'data: ' + JSON.stringify(snapshot(room)) + '\n\n';
+  for (const client of room.clients) {
+    try { client.res.write(payload); } catch (e) { room.clients.delete(client); }
+  }
+}
+
+/* 服务端推进：计时到期统一处理，客户端不需要各自判断。
+ * BP 总时长到期 → 剩余步骤一次性自动完成；布阵到期 → 剩余精灵自动入位。 */
+function tick() {
+  const now = Date.now();
+  for (const room of rooms.values()) {
+    const s = room.state;
+    if (s.timer && s.timer.running && now >= s.timer.deadline) {
+      let cur = s;
+      if (s.phase === 'ban' || s.phase === 'pick') {
+        while (R.currentTurn(cur)) {
+          const r = R.autoAction(cur, now, POOL_IDS, Math.random);
+          if (!r.ok) break;
+          cur = r.state;
+        }
+      } else if (s.phase === 'deploy') {
+        const r = R.autoDeploy(cur, now);
+        if (r.ok) cur = r.state;
+      }
+      if (cur !== s) { room.state = cur; room.touchedAt = now; broadcast(room); }
+    }
+    if (now - room.touchedAt > ROOM_TTL && room.clients.size === 0) rooms.delete(room.code);
+  }
+}
+const ticker = setInterval(tick, 250);
+ticker.unref();
+
+/* ---------- 规则操作 ---------- */
+function applyControl(room, cmd, now) {
+  const s = room.state;
+  if (cmd === 'start') {
+    if (s.phase !== 'idle') return { ok: false, error: '比赛已经开始' };
+    return R.start(s, now);
+  }
+  if (cmd === 'pause') return R.pause(s, now);
+  if (cmd === 'resume') return R.resume(s, now);
+  if (cmd === 'reset') return R.reset(s, now);
+  if (cmd === 'skip') {
+    if (s.phase !== 'ban' && s.phase !== 'pick') return { ok: false, error: '当前不在 BP 阶段' };
+    return R.handleTimeout(s, now, POOL_IDS, Math.random);
+  }
+  if (cmd === 'toDeploy') {
+    if (s.phase !== 'ban' && s.phase !== 'pick') return { ok: false, error: '当前不在 BP 阶段' };
+    let cur = s;
+    while (R.currentTurn(cur)) {
+      const r = R.autoAction(cur, now, POOL_IDS, Math.random);
+      if (!r.ok) break;
+      cur = r.state;
+    }
+    return { ok: true, state: cur };
+  }
+  return { ok: false, error: '未知指令' };
+}
+
+/* ---------- HTTP 工具 ---------- */
+function sendJSON(res, status, obj) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Access-Control-Allow-Origin': '*'
+  });
+  res.end(JSON.stringify(obj));
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    req.on('data', chunk => {
+      raw += chunk;
+      if (raw.length > 64 * 1024) { reject(new Error('请求体过大')); req.destroy(); }
+    });
+    req.on('end', () => {
+      if (!raw) return resolve({});
+      try { resolve(JSON.parse(raw)); } catch (e) { reject(new Error('请求体不是合法 JSON')); }
+    });
+    req.on('error', reject);
+  });
+}
+
+function serveStatic(res, relPath) {
+  const file = path.normalize(path.join(ROOT, relPath));
+  if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end('forbidden'); }
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404); return res.end('not found'); }
+    res.writeHead(200, {
+      'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
+      'Content-Length': st.size,
+      'Cache-Control': 'no-cache'
+    });
+    fs.createReadStream(file).pipe(res);
+  });
+}
+
+function allAddresses() {
+  const all = [];
+  for (const list of Object.values(os.networkInterfaces())) {
+    for (const item of list || []) {
+      if (item.family === 'IPv4' && !item.internal) all.push(item.address);
+    }
+  }
+  return all;
+}
+
+/* 首选「对外出网」的那块网卡地址，虚拟网卡（WSL / VMware）排后面 */
+function lanAddresses() {
+  const all = allAddresses();
+  return new Promise(resolve => {
+    let done = false;
+    const finish = primary => resolve({ primary, all: [primary, ...all.filter(a => a !== primary)] });
+    try {
+      const dgram = require('dgram');
+      const sock = dgram.createSocket('udp4');
+      sock.on('error', () => { sock.close(); if (!done) { done = true; finish(all[0] || ''); } });
+      sock.connect(53, '223.5.5.5', () => {
+        const addr = sock.address().address;
+        sock.close();
+        if (!done) { done = true; finish(all.includes(addr) ? addr : (all[0] || '')); }
+      });
+      setTimeout(() => { if (!done) { done = true; finish(all[0] || ''); } }, 300);
+    } catch (e) {
+      if (!done) { done = true; finish(all[0] || ''); }
+    }
+  });
+}
+
+/* ---------- 路由 ---------- */
+async function handleApi(req, res, url) {
+  const parts = url.pathname.split('/').filter(Boolean); // ['api','room',code,action]
+  const now = Date.now();
+  const body = req.method === 'POST' ? await readBody(req) : {};
+  const token = body.token || url.searchParams.get('token') || '';
+
+  if (parts[1] === 'info' && req.method === 'GET') {
+    const lan = await lanAddresses();
+    return sendJSON(res, 200, {
+      primaryIp: lan.primary,
+      lanIps: lan.all,
+      directorPort: DIRECTOR_PORT,
+      playerPort: PLAYER_PORT
+    });
+  }
+
+  if (parts[1] === 'room' && parts.length === 2 && req.method === 'POST') {
+    const room = createRoom();
+    return sendJSON(res, 200, {
+      code: room.code,
+      token: room.directorToken,
+      keys: { A: room.seats.A.key, B: room.seats.B.key },
+      ...snapshot(room)
+    });
+  }
+
+  // 选手只需凭邀请码加入：服务端按邀请码定位房间与阵营
+  if (parts[1] === 'join' && req.method === 'POST') {
+    const key = String(body.key || '').toUpperCase();
+    const room = [...rooms.values()].find(r => r.seats.A.key === key || r.seats.B.key === key);
+    if (!room) return sendJSON(res, 404, { error: '邀请码无效或房间已结束' });
+    const side = room.seats.A.key === key ? 'A' : 'B';
+    const seat = room.seats[side];
+    if (!seat.token) seat.token = newToken();
+    room.touchedAt = now;
+    broadcast(room);
+    return sendJSON(res, 200, { code: room.code, side, token: seat.token, ...snapshot(room) });
+  }
+
+  if (parts[1] !== 'room' || !parts[2]) return sendJSON(res, 404, { error: '接口不存在' });
+  const room = rooms.get(parts[2]);
+  if (!room) return sendJSON(res, 404, { error: '房间不存在或已过期' });
+  const action = parts[3] || '';
+  room.touchedAt = now;
+
+  if (action === 'join' && req.method === 'POST') {
+    const key = String(body.key || '').toUpperCase();
+    const side = ['A', 'B'].find(s => room.seats[s].key === key);
+    if (!side) return sendJSON(res, 403, { error: '邀请码无效' });
+    const seat = room.seats[side];
+    if (!seat.token) seat.token = newToken();
+    broadcast(room);
+    return sendJSON(res, 200, { code: room.code, side, token: seat.token, ...snapshot(room) });
+  }
+
+  const who = roleOf(room, token);
+  if (!who) return sendJSON(res, 401, { error: '身份无效，请重新进入房间' });
+
+  if (action === 'state' && req.method === 'GET') {
+    const extra = who.role === 'director' ? { keys: { A: room.seats.A.key, B: room.seats.B.key } } : {};
+    return sendJSON(res, 200, { role: who.role, side: who.side || null, ...extra, ...snapshot(room) });
+  }
+
+  if (action === 'stream' && req.method === 'GET') {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'Access-Control-Allow-Origin': '*'
+    });
+    res.write('data: ' + JSON.stringify(snapshot(room)) + '\n\n');
+    const client = { res, role: who.role, side: who.side || null };
+    room.clients.add(client);
+    req.on('close', () => room.clients.delete(client));
+    return;
+  }
+
+  if (req.method !== 'POST') return sendJSON(res, 405, { error: '不支持的请求方法' });
+
+  if (action === 'control') {
+    if (who.role !== 'director') return sendJSON(res, 403, { error: '只有导播可以操作' });
+    const result = applyControl(room, body.cmd, now);
+    if (!result.ok) return sendJSON(res, 400, { error: result.error });
+    room.state = result.state;
+    broadcast(room);
+    return sendJSON(res, 200, snapshot(room));
+  }
+
+  if (action === 'action' || action === 'deploy') {
+    if (who.role !== 'player') return sendJSON(res, 403, { error: '只有选手可以操作' });
+    const result = action === 'action'
+      ? R.applyAction(room.state, who.side, body.type, body.id, now, POOL_IDS)
+      : R.placeDeploy(room.state, who.side, body.id, body.index, now);
+    if (!result.ok) return sendJSON(res, 400, { error: result.error });
+    room.state = result.state;
+    broadcast(room);
+    return sendJSON(res, 200, snapshot(room));
+  }
+
+  return sendJSON(res, 404, { error: '接口不存在' });
+}
+
+function createServer(kind) {
+  return http.createServer((req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    if (url.pathname.startsWith('/api/')) {
+      handleApi(req, res, url).catch(err => sendJSON(res, 400, { error: err.message || '请求处理失败' }));
+      return;
+    }
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      // 跳到真实页面路径，保证页面内的相对资源（样式、脚本、图标）能正确解析
+      res.writeHead(302, { Location: '/bp/' + (kind === 'director' ? 'director.html' : 'player.html') + url.search });
+      return res.end();
+    }
+    serveStatic(res, decodeURIComponent(url.pathname));
+  });
+}
+
+if (require.main === module) {
+  const director = createServer('director');
+  const player = createServer('player');
+  director.listen(DIRECTOR_PORT, HOST, () => {
+    player.listen(PLAYER_PORT, HOST, async () => {
+      const lan = await lanAddresses();
+      console.log('奥奇 1v1 BP 房间服务已启动');
+      console.log('  导播端  http://127.0.0.1:' + DIRECTOR_PORT + '/');
+      console.log('  选手端  http://127.0.0.1:' + PLAYER_PORT + '/');
+      if (lan.primary) {
+        console.log('  局域网  导播 http://' + lan.primary + ':' + DIRECTOR_PORT + '/   选手 http://' + lan.primary + ':' + PLAYER_PORT + '/');
+      }
+      for (const ip of lan.all.slice(1)) {
+        console.log('  其它网卡  ' + ip);
+      }
+      console.log('按 Ctrl+C 结束服务');
+    });
+  });
+}
+
+module.exports = { createServer, rooms, snapshot, applyControl, POOL_IDS, ticker };

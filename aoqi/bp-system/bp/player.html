@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BP · 选手</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" v-cloak class="page">
+
+  <section class="gate" v-if="!joined">
+    <h1 class="gate-title">进入比赛</h1>
+    <input class="gate-input" v-model.trim="keyInput" placeholder="邀请码" maxlength="8"
+           @keyup.enter="enter" autocapitalize="characters" autocomplete="off">
+    <button class="pill solid" :disabled="!keyInput" @click="enter">进入</button>
+    <p class="gate-msg" v-if="gateMsg">{{ gateMsg }}</p>
+  </section>
+
+  <template v-else>
+    <header class="masthead">
+      <div class="room">
+        <div class="room-code">{{ side }}</div>
+        <div class="room-sub">{{ statusText }}</div>
+      </div>
+      <div class="clock" :class="{urgent: urgent}">{{ clockText }}</div>
+    </header>
+
+    <section class="stage">
+      <div class="side" :class="'side-' + side.toLowerCase()">
+        <div class="side-head">
+          <span class="side-name">{{ side }}</span>
+          <span class="side-count">{{ state.pick[side].length }} / 7</span>
+        </div>
+        <div class="row row-ban">
+          <pet-card v-for="i in 5" :key="'mb' + i" :pet="at(state.ban[side], i - 1)" banned></pet-card>
+        </div>
+        <div class="row row-pick">
+          <pet-card v-for="i in 7" :key="'mp' + i" :pet="at(state.pick[side], i - 1)"></pet-card>
+        </div>
+      </div>
+
+      <div class="side" :class="'side-' + opp.toLowerCase()">
+        <div class="side-head">
+          <span class="side-name">{{ opp }}</span>
+          <span class="side-count">{{ state.pick[opp].length }} / 7</span>
+        </div>
+        <div class="row row-ban">
+          <pet-card v-for="i in 5" :key="'ob' + i" :pet="at(state.ban[opp], i - 1)" banned></pet-card>
+        </div>
+        <div class="row row-pick">
+          <pet-card v-for="i in 7" :key="'op' + i" :pet="at(state.pick[opp], i - 1)"></pet-card>
+        </div>
+      </div>
+    </section>
+
+    <section class="pool" v-if="!isDeploy">
+      <div class="pool-head">
+        <input class="search" type="search" v-model="query" placeholder="搜索">
+        <div class="filters">
+          <button class="chip" :class="{on: !element}" @click="element = ''">全部</button>
+          <button class="chip" v-for="e in elements" :key="e" :class="{on: element === e}" @click="element = e">{{ e }}</button>
+        </div>
+      </div>
+      <div class="pool-grid">
+        <pet-card v-for="c in filtered" :key="c.id" :pet="c"
+                  :locked="used.has(c.id)" :drag="myTurn && !used.has(c.id)"
+                  @click="pick(c)" @dragstart="onDrag($event, c)"></pet-card>
+      </div>
+    </section>
+
+    <section class="deploy" v-else>
+      <div class="board-block">
+        <div class="board">
+          <div class="cell" v-for="i in 9" :key="'c' + i"
+               :class="{over: overCell === i - 1, filled: state.deploy[side][i - 1] != null}"
+               @dragover.prevent="overCell = i - 1"
+               @dragleave="overCell = null"
+               @drop.prevent="drop($event, i - 1)"
+               @click="tapCell(i - 1)">
+            <pet-card :pet="at(state.deploy[side], i - 1)"
+                      :drag="state.deploy[side][i - 1] != null"
+                      :selected="selected !== null && selected === state.deploy[side][i - 1]"
+                      @dragstart="onDrag($event, at(state.deploy[side], i - 1))"></pet-card>
+          </div>
+        </div>
+      </div>
+      <div class="bench-block">
+        <div class="bench">
+          <pet-card v-for="id in bench" :key="id" :pet="BP.CHAR[id]" drag
+                    :selected="selected === id"
+                    @click="selected = id"
+                    @dragstart="onDrag($event, BP.CHAR[id])"></pet-card>
+        </div>
+      </div>
+    </section>
+
+    <div class="toast" v-if="toast">{{ toast }}</div>
+  </template>
+</div>
+
+<script src="vendor/vue.global.prod.js"></script>
+<script src="../data/pool.js?v=8c6b61be"></script>
+<script src="rules.js"></script>
+<script src="common.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

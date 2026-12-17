@@ -207,8 +207,10 @@ def main():
     # 用数据指纹作为版本号，浏览器缓存自动失效（避免改数据后界面仍是旧的）
     import hashlib
     stamp = hashlib.md5(json.dumps(pool, ensure_ascii=False).encode('utf-8')).hexdigest()[:8]
-    html_path = os.path.join(BP_ROOT, 'bp', 'index.html')
-    if os.path.isfile(html_path):
+    for page in ('director.html', 'player.html'):
+        html_path = os.path.join(BP_ROOT, 'bp', page)
+        if not os.path.isfile(html_path):
+            continue
         with open(html_path, encoding='utf-8') as f:
             html = f.read()
         new_html = re.sub(r'(data/pool\.js\?v=)[0-9a-f]+', r'\g<1>' + stamp, html)
