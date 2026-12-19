@@ -27,6 +27,14 @@
       const urgent = computed(() => running.value && clockSec.value <= 20);
       const clockText = computed(() => BP.fmtClock(clockSec.value));
       const turn = computed(() => R.currentTurn(state.value));
+      // 导播端中间选择池：只读展示全部精灵，标记已用与当前待选位
+      const poolList = computed(() => BP.POOL);
+      const used = computed(() => R.usedIds(state.value));
+      function icon(c) { return c && c.icon ? '../assets/icons/' + c.icon : ''; }
+      function isHot(side, index) {
+        const t = turn.value;
+        return !!t && t.side === side && t.action === 'pick' && index === state.value.pick[side].length;
+      }
       // 席位实时状态：SSE 与轮询都会刷新 room，这里只做读取
       const joined = computed(() => {
         const j = (room.value && room.value.joined) || {};
@@ -169,9 +177,9 @@
       });
 
       return {
-        state, room, keys, clockSec, toast, joined,
+        state, room, keys, clockSec, toast, joined, turn, poolList, used,
         running, canAct, canPause, isDeploy, urgent, clockText, statusText, feed,
-        at, control, inviteUrl, playerBase, copyInvite, seatText, isOnline
+        at, icon, isHot, control, inviteUrl, playerBase, copyInvite, seatText, isOnline
       };
     }
   }).component('pet-card', BP.petCard).mount('#app');

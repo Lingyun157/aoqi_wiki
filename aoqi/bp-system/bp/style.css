@@ -16,6 +16,7 @@
   --ok:#3f8f72;
   --wait:#b9b9bf;
   --red:#d0453f;
+  --accent:#3a7bd5;
   --r-xl:30px;
   --r-lg:24px;
   --r-md:18px;
@@ -155,6 +156,82 @@ input{outline:none;border:0;background:none}
 .pet.sel .face{box-shadow:inset 0 0 0 2px var(--ink),0 10px 24px rgba(18,18,24,.1)}
 .pet.locked{opacity:.24;pointer-events:none;filter:grayscale(1)}
 
+/* ---------- 导播端三栏：左阵营 / 中选择池 / 右阵营 ---------- */
+.stage-director{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);gap:18px;align-items:start}
+.camp{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);
+  box-shadow:var(--sh-1);padding:22px 20px 24px;
+}
+.camp.acting{box-shadow:0 2px 8px rgba(18,18,24,.04),0 16px 44px rgba(58,123,213,.1);border-color:rgba(58,123,213,.2)}
+.camp-head{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.camp-name{font-size:17px;font-weight:600;letter-spacing:.02em}
+.camp-count{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+/* 顶部禁用位小框：5 格 */
+.ban-box{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;
+  margin:18px 0 20px;padding:10px;border-radius:16px;background:var(--fill-2);border:1px solid var(--line);
+}
+.ban-cell{
+  aspect-ratio:1;border-radius:10px;background:linear-gradient(150deg,#f0f0f3,#e9e9ee);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+.ban-cell img{width:82%;height:82%;object-fit:contain;filter:grayscale(1);opacity:.4}
+.ban-cell.filled{background:var(--surface);box-shadow:0 1px 4px rgba(18,18,24,.05)}
+.ban-cell.filled img{filter:none;opacity:1}
+.ban-cell .lock{width:42%;height:42%;color:var(--ink-3)}
+
+/* 横向选择位：头像 + 名字 + 属性 + 右侧短线 */
+.slot-list{display:flex;flex-direction:column;gap:10px}
+.slot-row{
+  display:flex;align-items:center;gap:12px;height:64px;padding:8px 14px 8px 8px;
+  border-radius:15px;background:var(--surface-2);border:1px solid var(--line);
+  transition:background .3s var(--ease),box-shadow .3s var(--ease),border-color .3s var(--ease);
+}
+.slot-row.filled{background:var(--surface);box-shadow:0 2px 10px rgba(18,18,24,.035)}
+.slot-row.hot{border-color:rgba(58,123,213,.45);box-shadow:0 0 0 3px rgba(58,123,213,.09)}
+.slot-face{
+  width:48px;height:48px;flex:none;border-radius:12px;
+  background:linear-gradient(150deg,#f4f4f7,#ededf1);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.slot-face img{width:84%;height:84%;object-fit:contain}
+.slot-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.slot-nm{font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-row:not(.filled) .slot-nm{color:var(--ink-3)}
+.slot-el{font-size:11px;color:var(--ink-3)}
+.slot-mark{width:18px;height:3px;flex:none;border-radius:2px;background:var(--line-2);transition:background .3s var(--ease)}
+.slot-row.hot .slot-mark{background:var(--accent)}
+
+/* 中间选择池：大卡片 2 列 */
+.pool-center{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);
+  box-shadow:var(--sh-1);padding:22px 20px 24px;
+}
+.pool-center-head{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.pool-center-head span:first-child{font-size:17px;font-weight:600;letter-spacing:.02em}
+.pool-center-count{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.pool-center-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+  max-height:560px;overflow-y:auto;margin-top:18px;padding:2px 6px 8px 0;
+}
+.pool-card{
+  border-radius:16px;background:var(--surface-2);border:1px solid var(--line);
+  padding:10px 10px 12px;transition:transform .3s var(--ease),box-shadow .3s var(--ease);
+}
+.pool-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(18,18,24,.08)}
+.pool-card-face{
+  aspect-ratio:1.05;border-radius:12px;background:linear-gradient(150deg,#fafafc,#eeeff2);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.pool-card-face img{width:84%;height:84%;object-fit:contain;transition:transform .35s var(--ease)}
+.pool-card:hover img{transform:scale(1.05)}
+.pool-card-nm{margin-top:9px;font-size:13px;font-weight:500;text-align:center;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pool-card-el{font-size:11px;text-align:center;color:var(--ink-3);margin-top:1px}
+.pool-card.used{opacity:.3;filter:grayscale(1)}
+.pool-card.used:hover{transform:none;box-shadow:none}
+
 /* ---------- 悬浮操作条 ---------- */
 .toolbar{
   position:sticky;bottom:24px;z-index:20;
@@ -272,6 +349,12 @@ input{outline:none;border:0;background:none}
   .clock{font-size:38px}
   .room-code{font-size:26px}
   .stage,.boards{grid-template-columns:1fr;gap:16px}
+  .stage-director{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);gap:12px}
+  .camp,.pool-center{padding:18px 14px 20px}
+  .ban-box{gap:5px;padding:7px}
+  .slot-row{height:58px;gap:8px;padding:6px 10px 6px 6px}
+  .slot-face{width:44px;height:44px}
+  .pool-center-grid{gap:9px;max-height:520px}
   .deploy{grid-template-columns:1fr;gap:16px}
   .invites{grid-template-columns:1fr}
 }
@@ -279,6 +362,8 @@ input{outline:none;border:0;background:none}
   .page{padding:20px 14px 90px}
   .side,.pool,.board-block,.bench-block,.feed{padding:20px 18px}
   .row{gap:6px}
+  .stage-director{grid-template-columns:1fr;gap:16px}
+  .pool-center-grid{max-height:420px}
   .gate{padding:40px 24px 36px}
   .toolbar{width:100%;border-radius:22px}
   .btn{padding:0 16px}
