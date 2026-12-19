@@ -24,11 +24,8 @@ body{
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
   font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;
   background:
-    radial-gradient(760px 480px at 10% -8%, rgba(var(--a-rgb),.20), transparent 62%),
-    radial-gradient(720px 460px at 90% -6%, rgba(var(--b-rgb),.17), transparent 60%),
-    radial-gradient(680px 520px at 82% 104%, rgba(138,120,224,.16), transparent 62%),
-    radial-gradient(620px 460px at 14% 100%, rgba(96,196,190,.13), transparent 62%),
-    linear-gradient(160deg,#f4f6fb 0%,#eef1f8 48%,#f2f4fa 100%);
+    linear-gradient(160deg,rgba(244,247,252,.60) 0%,rgba(236,241,250,.48) 48%,rgba(244,247,252,.58) 100%),
+    url('../assets/live-bg.webp') center center / cover no-repeat fixed;
   background-attachment:fixed;
 }
 button,input{font-family:inherit;color:inherit}
@@ -38,15 +35,15 @@ button{cursor:pointer;border:0;background:none;padding:0}
 body::before{
   content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
   background:
-    radial-gradient(38% 34% at 16% 24%, rgba(var(--a-rgb),.22), transparent 66%),
-    radial-gradient(36% 32% at 84% 30%, rgba(var(--b-rgb),.19), transparent 66%),
-    radial-gradient(40% 36% at 72% 80%, rgba(138,120,224,.17), transparent 66%),
-    radial-gradient(34% 30% at 24% 76%, rgba(96,196,190,.15), transparent 66%);
+    radial-gradient(38% 34% at 16% 24%, rgba(var(--a-rgb),.11), transparent 66%),
+    radial-gradient(36% 32% at 84% 30%, rgba(var(--b-rgb),.09), transparent 66%),
+    radial-gradient(40% 36% at 72% 80%, rgba(138,120,224,.08), transparent 66%),
+    radial-gradient(34% 30% at 24% 76%, rgba(96,196,190,.07), transparent 66%);
   animation:drift 34s cubic-bezier(.45,.05,.55,.95) infinite alternate;
 }
 body::after{
   content:"";position:fixed;top:-30%;bottom:-30%;left:-60%;width:55%;z-index:-1;pointer-events:none;
-  background:linear-gradient(105deg,transparent 0%,rgba(var(--a-rgb),.10) 24%,rgba(255,255,255,.6) 50%,rgba(138,120,224,.12) 76%,transparent 100%);
+  background:linear-gradient(105deg,transparent 0%,rgba(var(--a-rgb),.05) 24%,rgba(255,255,255,.26) 50%,rgba(138,120,224,.06) 76%,transparent 100%);
   filter:blur(34px);
   animation:sweep 17s linear infinite;
 }
@@ -65,8 +62,8 @@ body::after{
 
 /* 对阵头：A 蓝 · 阶段计时 · B 红 */
 .arena{
-  position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;
-  padding:22px 40px;border-radius:var(--r-xl);overflow:hidden;
+  position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;
+  padding:13px 32px;border-radius:var(--r-xl);overflow:hidden;
 }
 .arena::before{content:"";position:absolute;inset:0;pointer-events:none;filter:blur(10px);
   background:
@@ -75,23 +72,23 @@ body::after{
 .arena-side{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;transition:opacity .35s var(--ease)}
 .arena-side:last-child{text-align:right;align-items:flex-end}
 .arena-side:not(.active){opacity:.45}
-.arena-label{font-size:36px;font-weight:680;letter-spacing:.02em;line-height:1.1}
+.arena-label{font-size:24px;font-weight:680;letter-spacing:.02em;line-height:1.1}
 .side-a .arena-label{background:linear-gradient(120deg,var(--a-2),var(--a));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .side-b .arena-label{background:linear-gradient(120deg,var(--b),var(--b-2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.arena-role{font-size:13px;letter-spacing:.1em;color:var(--ink-2)}
+.arena-role{font-size:11px;letter-spacing:.1em;color:var(--ink-2)}
 .side-a .arena-role{color:var(--a)}
 .side-b .arena-role{color:var(--b)}
 .arena-side:not(.active) .arena-role{color:var(--ink-3)}
-.arena-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:190px}
-.arena-phase{font-size:12px;letter-spacing:.32em;color:var(--ink-2);text-transform:uppercase;font-weight:600}
+.arena-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:0;min-width:150px}
+.arena-phase{font-size:10px;letter-spacing:.3em;color:var(--ink-2);text-transform:uppercase;font-weight:600}
 .arena-clock{
-  font-size:70px;font-weight:230;letter-spacing:.01em;line-height:1.02;
+  font-size:46px;font-weight:230;letter-spacing:.01em;line-height:1.08;
   font-variant-numeric:tabular-nums;color:var(--ink);
   text-shadow:0 2px 18px rgba(48,62,110,.10);
   transition:color .3s var(--ease);
 }
 .arena-clock.urgent{color:var(--b);text-shadow:0 2px 24px rgba(var(--b-rgb),.35)}
-.arena-step{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.arena-step{font-size:10px;color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.08em}
 
 /* 双方阵营板 */
 .boards{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
