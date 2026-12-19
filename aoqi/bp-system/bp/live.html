@@ -50,6 +50,7 @@
         <div class="ban-box">
           <div class="ban-cell" v-for="i in 5" :key="'ba' + i" :class="{filled: at(state.ban.A, i - 1)}">
             <img v-if="at(state.ban.A, i - 1)" :src="icon(at(state.ban.A, i - 1))">
+            <img class="ban-lock" v-if="at(state.ban.A, i - 1)" src="../assets/ban-lock.svg?v=1">
           </div>
         </div>
         <div class="deploy-strip" v-if="isDeploy">
@@ -83,6 +84,7 @@
         <div class="ban-box">
           <div class="ban-cell" v-for="i in 5" :key="'bb' + i" :class="{filled: at(state.ban.B, i - 1)}">
             <img v-if="at(state.ban.B, i - 1)" :src="icon(at(state.ban.B, i - 1))">
+            <img class="ban-lock" v-if="at(state.ban.B, i - 1)" src="../assets/ban-lock.svg?v=1">
           </div>
         </div>
         <div class="deploy-strip" v-if="isDeploy">

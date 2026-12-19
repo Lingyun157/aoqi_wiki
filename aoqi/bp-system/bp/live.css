@@ -158,6 +158,14 @@ body::after{
 .side-a .ban-cell.filled{box-shadow:0 0 0 1px rgba(var(--a-rgb),.34) inset,0 0 0 1px rgba(255,255,255,.7) inset,0 4px 12px rgba(var(--a-rgb),.14)}
 .side-b .ban-cell.filled{box-shadow:0 0 0 1px rgba(var(--b-rgb),.32) inset,0 0 0 1px rgba(255,255,255,.7) inset,0 4px 12px rgba(var(--b-rgb),.14)}
 .ban-cell.filled img{filter:saturate(.55) brightness(.92)}
+/* 禁用位中央锁图标：叠加在头像之上，浮于暗化遮罩之上 */
+.ban-cell img.ban-lock{
+  position:absolute;top:50%;left:50%;width:62%;height:62%;
+  transform:translate(-50%,-50%);
+  object-fit:contain;object-position:center;
+  filter:drop-shadow(0 0 2px rgba(255,255,255,.92)) drop-shadow(0 1px 3px rgba(0,0,0,.35));
+  opacity:.96;z-index:3;pointer-events:none;
+}
 
 /* 布阵条：九宫格竖版半身像 + 属性色光带 */
 .deploy-strip{position:relative;z-index:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(48,62,110,.09)}
