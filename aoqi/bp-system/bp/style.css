@@ -61,7 +61,7 @@ body::after{
 .page{max-width:1320px;margin:0 auto;padding:44px 40px 120px}
 
 /* 通用玻璃面板 */
-.topbar,.side,.arena,.camp,.pool-center,.toolbar,.pool,.board-block,.bench-block,.boards .board-block,.feed,.gate{
+.topbar,.side,.arena,.camp,.toolbar,.pool,.board-block,.bench-block,.boards .board-block,.feed,.gate{
   background:var(--glass);
   border:1px solid var(--glass-line);
   box-shadow:var(--sh-1);
@@ -280,34 +280,6 @@ body::after{
 .side-b .ban-cell.filled{background:rgba(var(--b-rgb),.10);box-shadow:0 0 0 1px rgba(var(--b-rgb),.26) inset,0 0 0 1px rgba(255,255,255,.7) inset}
 .ban-cell.filled img{filter:none;opacity:.95}
 
-/* ---------- 全宽选择池 ---------- */
-.pool-center{
-  margin-top:20px;border-radius:var(--r-xl);padding:22px 26px 26px;
-}
-.pool-center-head{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid var(--hair)}
-.pool-center-head span:first-child{font-size:17px;font-weight:600;letter-spacing:.02em}
-.pool-center-count{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.pool-center-grid{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px;
-  max-height:580px;overflow-y:auto;margin-top:18px;padding:2px 6px 8px 0;
-}
-.pool-card{
-  border-radius:16px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.7);
-  box-shadow:0 0 0 1px var(--hair) inset;
-  padding:10px 10px 12px;transition:transform .3s var(--ease),box-shadow .3s var(--ease),background .3s var(--ease);
-}
-.pool-card:hover{transform:translateY(-3px);background:rgba(255,255,255,.86);box-shadow:0 14px 30px rgba(48,62,110,.12)}
-.pool-card-face{
-  aspect-ratio:1.05;border-radius:12px;background:linear-gradient(150deg,rgba(255,255,255,.8),rgba(236,240,249,.65));
-  display:flex;align-items:center;justify-content:center;overflow:hidden;
-}
-.pool-card-face img{width:84%;height:84%;object-fit:contain;transition:transform .35s var(--ease);filter:drop-shadow(0 2px 5px rgba(48,62,110,.12))}
-.pool-card:hover img{transform:scale(1.05)}
-.pool-card-nm{margin-top:9px;font-size:13px;font-weight:550;text-align:center;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pool-card-el{font-size:11px;text-align:center;color:var(--ink-3);margin-top:1px;white-space:nowrap}
-.pool-card.used{opacity:.28;filter:grayscale(1)}
-.pool-card.used:hover{transform:none;box-shadow:none}
-
 /* ---------- 悬浮操作条 ---------- */
 .toolbar{
   position:sticky;bottom:24px;z-index:20;
@@ -446,10 +418,9 @@ body::after{
   .arena-clock{font-size:44px}
   .stage,.boards{grid-template-columns:1fr;gap:16px}
   .stage-director{grid-template-columns:1fr 1fr;gap:12px}
-  .camp,.pool-center{padding:18px 16px 22px}
+  .camp{padding:18px 16px 22px}
   .pick-grid{gap:7px}
   .ban-box{gap:6px}
-  .pool-center-grid{gap:10px;max-height:520px}
   .deploy{grid-template-columns:1fr;gap:16px}
   .invites{grid-template-columns:1fr}
 }
@@ -461,7 +432,6 @@ body::after{
   .arena{grid-template-columns:1fr auto 1fr;padding:16px 14px;gap:8px}
   .arena-label{font-size:17px}
   .arena-clock{font-size:34px}
-  .pool-center-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));max-height:420px}
   .gate{padding:40px 24px 36px}
   .toolbar{width:100%;border-radius:22px}
   .btn{padding:0 16px}

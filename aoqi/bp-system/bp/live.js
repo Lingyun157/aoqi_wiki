@@ -21,7 +21,6 @@
       const urgent = computed(() => running.value && clockSec.value <= 20);
       const clockText = computed(() => BP.fmtClock(clockSec.value));
       const turn = computed(() => R.currentTurn(state.value));
-      const isDeploy = computed(() => state.value.phase === 'deploy' || state.value.phase === 'done');
       const phaseLabel = computed(() => {
         const p = state.value.phase;
         if (p === 'idle') return '准备阶段';
@@ -109,7 +108,7 @@
       });
 
       return {
-        state, connected, roomInput, gateMsg, turn, isDeploy,
+        state, connected, roomInput, gateMsg, turn,
         running, urgent, clockText, phaseLabel, acting, stepText,
         at, icon, meta: BP.meta, isHot, enter, portrait, elColor, cardStyle
       };

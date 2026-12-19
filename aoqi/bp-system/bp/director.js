@@ -28,9 +28,6 @@
       const urgent = computed(() => running.value && clockSec.value <= 20);
       const clockText = computed(() => BP.fmtClock(clockSec.value));
       const turn = computed(() => R.currentTurn(state.value));
-      // 导播端中间选择池：只读展示全部精灵，标记已用与当前待选位
-      const poolList = computed(() => [...BP.POOL].reverse());
-      const used = computed(() => R.usedIds(state.value));
       function icon(c) { return c && c.icon ? '../assets/icons/' + c.icon : ''; }
       function isHot(side, index) {
         const t = turn.value;
@@ -222,7 +219,7 @@
       });
 
       return {
-        state, room, keys, clockSec, toast, joined, turn, poolList, used,
+        state, room, keys, clockSec, toast, joined, turn,
         running, canAct, canPause, isDeploy, urgent, clockText, statusText, feed,
         phaseLabel, acting, stepText,
         at, icon, meta: BP.meta, isHot, control, inviteUrl, playerBase, copyInvite, seatText, isOnline,

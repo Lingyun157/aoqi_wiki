@@ -146,7 +146,7 @@ body::after{
 
 /* 禁用位：小头像方卡 + 压暗表示禁用，占幅远小于选择半身像 */
 .ban-label{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 9px;font-size:12px;color:var(--ink-3);letter-spacing:.08em}
-.ban-box{position:relative;z-index:1;display:flex;gap:8px}
+.ban-box{position:relative;z-index:1;display:flex;justify-content:center;gap:8px}
 .ban-cell{
   position:relative;width:52px;height:52px;flex:0 0 52px;border-radius:13px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.7);
   box-shadow:0 0 0 1px rgba(48,62,110,.05) inset;
@@ -166,16 +166,6 @@ body::after{
   filter:drop-shadow(0 0 2px rgba(255,255,255,.92)) drop-shadow(0 1px 3px rgba(0,0,0,.35));
   opacity:.96;z-index:3;pointer-events:none;
 }
-
-/* 布阵条：九宫格竖版半身像 + 属性色光带 */
-.deploy-strip{position:relative;z-index:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(48,62,110,.09)}
-.deploy-cell{
-  position:relative;aspect-ratio:200/300;border-radius:10px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.7);
-  box-shadow:0 0 0 1px rgba(48,62,110,.05) inset;
-  overflow:hidden;
-}
-.deploy-cell img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
-.deploy-cell .portrait-glow{height:34%}
 
 .live-foot{text-align:center;font-size:12px;color:var(--ink-3);letter-spacing:.18em;padding-bottom:4px}
 

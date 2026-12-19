@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP · 导播</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div id="app" v-cloak class="page">
@@ -119,22 +119,6 @@
     </div>
   </section>
 
-  <section class="pool-center">
-    <div class="pool-center-head">
-      <span>选择池</span>
-      <span class="pool-center-count">{{ poolList.length }}</span>
-    </div>
-    <div class="pool-center-grid">
-      <div class="pool-card" v-for="c in poolList" :key="c.id" :class="{used: used.has(c.id)}">
-        <div class="pool-card-face">
-          <img v-if="c.icon" :src="icon(c)" :alt="c.displayName">
-        </div>
-        <div class="pool-card-nm">{{ c.displayName }}</div>
-        <div class="pool-card-el">{{ meta(c) }}</div>
-      </div>
-    </div>
-  </section>
-
   <section class="toolbar">
     <button class="btn solid" :disabled="state.phase !== 'idle'" @click="control('start')">开始</button>
     <button class="btn" :disabled="!canPause" @click="control(running ? 'pause' : 'resume')">{{ running ? '暂停' : '继续' }}</button>
@@ -163,8 +147,8 @@
 
 <script src="vendor/vue.global.prod.js"></script>
 <script src="../data/pool.js?v=b031be46"></script>
-<script src="rules.js"></script>
-<script src="common.js"></script>
-<script src="director.js"></script>
+<script src="rules.js?v=3"></script>
+<script src="common.js?v=3"></script>
+<script src="director.js?v=3"></script>
 </body>
 </html>
