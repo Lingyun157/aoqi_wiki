@@ -6,6 +6,21 @@
   const POOL = window.BP_POOL.characters;
   const CHAR = Object.fromEntries(POOL.map(c => [c.id, c]));
   const ICON_BASE = '../assets/icons/';
+  const PORTRAIT_BASE = '../assets/portraits/';
+
+  /* 属性 → 主题色：用于直播端半身像卡片底部光带。神水=蓝、神火=红、神草=绿 … */
+  const ELEMENT_COLORS = {
+    '神光':   { main: '#f0a93b', light: '#ffe19a', rgb: '240,169,59' },
+    '神暗':   { main: '#7c5cc4', light: '#c3aef2', rgb: '124,92,196' },
+    '神火':   { main: '#e0533d', light: '#ffa07e', rgb: '224,83,61' },
+    '神灵':   { main: '#2fa9be', light: '#92e4ec', rgb: '47,169,190' },
+    '神草':   { main: '#43a35c', light: '#a2e28c', rgb: '67,163,92' },
+    '神水':   { main: '#3789e0', light: '#8ec8f6', rgb: '55,137,224' },
+    '神幻':   { main: '#d6539d', light: '#ffadd6', rgb: '214,83,157' },
+    '神无极': { main: '#8b91a8', light: '#d5daea', rgb: '139,145,168' }
+  };
+  function elColor(el) { return ELEMENT_COLORS[el] || ELEMENT_COLORS['神无极']; }
+  function portrait(c) { return c && c.id ? PORTRAIT_BASE + c.id + '.webp' : ''; }
 
   /* ---------- 网络 ---------- */
   async function request(method, url, body) {
@@ -125,6 +140,7 @@
   window.BP = {
     R, POOL, CHAR,
     createRoom, joinRoom, joinByRoom, roomInfo, sendControl, sendAction, sendDeploy, connect,
-    fmtClock, makeClock, meta, hasSpecial, SPECIAL_TABS, petCard
+    fmtClock, makeClock, meta, hasSpecial, SPECIAL_TABS, petCard,
+    PORTRAIT_BASE, ELEMENT_COLORS, elColor, portrait
   };
 })();

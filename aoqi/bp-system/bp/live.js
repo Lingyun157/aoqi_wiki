@@ -49,6 +49,14 @@
         return id != null ? BP.CHAR[id] : null;
       }
       function icon(c) { return c && c.icon ? '../assets/icons/' + c.icon : ''; }
+      // 直播端半身像：竖版头肩图 + 底部属性色光带，卡片上不显示任何文字
+      function portrait(c) { return BP.portrait(c); }
+      function elColor(c) { return BP.elColor(c && c.element); }
+      function cardStyle(c) {
+        if (!c) return {}; // 空卡不显示属性色光带
+        const col = elColor(c);
+        return { '--el-main': col.main, '--el-light': col.light, '--el-rgb': col.rgb };
+      }
       function isHot(side, index) {
         const t = turn.value;
         return !!t && t.side === side && t.action === 'pick' && index === state.value.pick[side].length;
@@ -103,7 +111,7 @@
       return {
         state, connected, roomInput, gateMsg, turn, isDeploy,
         running, urgent, clockText, phaseLabel, acting, stepText,
-        at, icon, meta: BP.meta, isHot, enter
+        at, icon, meta: BP.meta, isHot, enter, portrait, elColor, cardStyle
       };
     }
   }).mount('#app');

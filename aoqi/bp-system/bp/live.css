@@ -118,50 +118,55 @@ body::after{
 .side-b .camp-name{color:var(--b)}
 .camp-count{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
-/* 7 宫格头像大卡片 */
+/* 7 宫格竖版半身像卡：纯图，无文字标注；底部光带按属性着色 */
 .pick-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:18px}
-.pick-cell{min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;transition:transform .3s var(--ease)}
-.pick-face{
-  width:100%;aspect-ratio:1;border-radius:16px;
-  background:linear-gradient(150deg,rgba(255,255,255,.7),rgba(240,243,250,.5));
-  display:flex;align-items:center;justify-content:center;overflow:hidden;
-  box-shadow:0 0 0 1px rgba(255,255,255,.85) inset,0 0 0 1px rgba(48,62,110,.07) inset,0 6px 16px rgba(48,62,110,.06);
-  transition:box-shadow .3s var(--ease),background .3s var(--ease),transform .3s var(--ease);
+.pick-cell{min-width:0;transition:transform .3s var(--ease)}
+.pick-portrait{
+  position:relative;width:100%;aspect-ratio:200/476;border-radius:14px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(236,240,249,.4));
+  box-shadow:0 0 0 1px rgba(255,255,255,.85) inset,0 0 0 1px rgba(48,62,110,.07) inset,0 6px 16px rgba(48,62,110,.07);
+  transition:box-shadow .3s var(--ease),transform .3s var(--ease);
 }
-.pick-face img{width:94%;height:94%;object-fit:contain;display:block;filter:drop-shadow(0 3px 6px rgba(48,62,110,.12))}
-.pick-cell.filled .pick-face{background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(255,255,255,.9) inset,0 0 0 1px rgba(48,62,110,.1) inset,0 8px 22px rgba(48,62,110,.10)}
-.side-a .pick-cell.hot .pick-face{box-shadow:0 0 0 2px var(--a),0 0 0 5px rgba(var(--a-rgb),.14),0 12px 26px rgba(var(--a-rgb),.24);transform:translateY(-4px);animation:pulseA 2.4s ease-in-out infinite}
-.side-b .pick-cell.hot .pick-face{box-shadow:0 0 0 2px var(--b),0 0 0 5px rgba(var(--b-rgb),.13),0 12px 26px rgba(var(--b-rgb),.22);transform:translateY(-4px);animation:pulseB 2.4s ease-in-out infinite}
-.pick-cell:not(.filled){opacity:.5}
-.pick-nm{
-  width:100%;font-size:12px;font-weight:550;line-height:1.3;text-align:center;color:var(--ink);
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;
+.pick-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+/* 底部属性色光带：渐变 + 柔光，无文字 */
+.portrait-glow{
+  position:absolute;left:0;right:0;bottom:0;height:38%;pointer-events:none;
+  background:linear-gradient(to top,
+    rgba(var(--el-rgb),.92) 0%,
+    rgba(var(--el-rgb),.66) 26%,
+    rgba(var(--el-rgb),.20) 58%,
+    transparent 100%);
+  box-shadow:0 -8px 26px rgba(var(--el-rgb),.35) inset;
 }
-.pick-cell:not(.filled) .pick-nm{color:var(--ink-3)}
-.pick-el{font-size:11px;color:var(--ink-3);line-height:1.2;white-space:nowrap}
+.pick-cell.filled .pick-portrait{background:rgba(255,255,255,.92)}
+.side-a .pick-cell.hot .pick-portrait{box-shadow:0 0 0 2px var(--a),0 0 0 5px rgba(var(--a-rgb),.14),0 12px 26px rgba(var(--a-rgb),.24);transform:translateY(-4px);animation:pulseA 2.4s ease-in-out infinite}
+.side-b .pick-cell.hot .pick-portrait{box-shadow:0 0 0 2px var(--b),0 0 0 5px rgba(var(--b-rgb),.13),0 12px 26px rgba(var(--b-rgb),.22);transform:translateY(-4px);animation:pulseB 2.4s ease-in-out infinite}
+.pick-cell:not(.filled){opacity:.42}
+.pick-cell:not(.filled) .portrait-glow{opacity:0}
 
-/* 禁用位 */
+/* 禁用位：竖版半身像 + 压暗表示禁用 */
 .ban-label{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 10px;font-size:12px;color:var(--ink-3);letter-spacing:.08em}
 .ban-box{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .ban-cell{
-  aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.7);
+  position:relative;aspect-ratio:200/476;border-radius:12px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.7);
   box-shadow:0 0 0 1px rgba(48,62,110,.05) inset;
-  display:flex;align-items:center;justify-content:center;overflow:hidden;
-  transition:background .3s var(--ease),box-shadow .3s var(--ease);
+  overflow:hidden;transition:background .3s var(--ease),box-shadow .3s var(--ease);
 }
-.ban-cell img{width:84%;height:84%;object-fit:contain;filter:grayscale(1);opacity:.26}
-.side-a .ban-cell.filled{background:rgba(var(--a-rgb),.11);box-shadow:0 0 0 1px rgba(var(--a-rgb),.28) inset,0 0 0 1px rgba(255,255,255,.7) inset}
-.side-b .ban-cell.filled{background:rgba(var(--b-rgb),.10);box-shadow:0 0 0 1px rgba(var(--b-rgb),.26) inset,0 0 0 1px rgba(255,255,255,.7) inset}
-.ban-cell.filled img{filter:none;opacity:.95}
+.ban-cell img{width:100%;height:100%;object-fit:cover;object-position:top center;filter:grayscale(1) brightness(.7);opacity:.32}
+.ban-cell.filled::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(48,62,110,.55),transparent 60%);pointer-events:none}
+.side-a .ban-cell.filled{box-shadow:0 0 0 1px rgba(var(--a-rgb),.28) inset,0 0 0 1px rgba(255,255,255,.7) inset}
+.side-b .ban-cell.filled{box-shadow:0 0 0 1px rgba(var(--b-rgb),.26) inset,0 0 0 1px rgba(255,255,255,.7) inset}
+.ban-cell.filled img{filter:grayscale(1) brightness(.85);opacity:.8}
 
-/* 布阵条：九宫格缩略 */
+/* 布阵条：九宫格竖版半身像 + 属性色光带 */
 .deploy-strip{position:relative;z-index:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(48,62,110,.09)}
 .deploy-cell{
-  aspect-ratio:1;border-radius:10px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.7);
+  position:relative;aspect-ratio:200/300;border-radius:10px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.7);
   box-shadow:0 0 0 1px rgba(48,62,110,.05) inset;
-  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  overflow:hidden;
 }
-.deploy-cell img{width:90%;height:90%;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(48,62,110,.15))}
+.deploy-cell img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.deploy-cell .portrait-glow{height:34%}
 
 .live-foot{text-align:center;font-size:12px;color:var(--ink-3);letter-spacing:.18em;padding-bottom:4px}
 

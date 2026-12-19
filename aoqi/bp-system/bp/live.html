@@ -36,23 +36,28 @@
         </div>
         <div class="pick-grid">
           <div class="pick-cell" v-for="i in 7" :key="'pa' + i"
-               :class="{filled: at(state.pick.A, i - 1), hot: isHot('A', i - 1)}">
-            <div class="pick-face">
-              <img v-if="at(state.pick.A, i - 1) && at(state.pick.A, i - 1).icon" :src="icon(at(state.pick.A, i - 1))">
+               :class="{filled: at(state.pick.A, i - 1), hot: isHot('A', i - 1)}"
+               :style="cardStyle(at(state.pick.A, i - 1))">
+            <div class="pick-portrait">
+              <template v-if="at(state.pick.A, i - 1)">
+                <img :src="portrait(at(state.pick.A, i - 1))">
+                <span class="portrait-glow"></span>
+              </template>
             </div>
-            <div class="pick-nm">{{ at(state.pick.A, i - 1) ? at(state.pick.A, i - 1).displayName : '' }}</div>
-            <div class="pick-el">{{ meta(at(state.pick.A, i - 1)) }}</div>
           </div>
         </div>
         <div class="ban-label"><span>禁用</span><span>{{ state.ban.A.length }} / 5</span></div>
         <div class="ban-box">
           <div class="ban-cell" v-for="i in 5" :key="'ba' + i" :class="{filled: at(state.ban.A, i - 1)}">
-            <img v-if="at(state.ban.A, i - 1) && at(state.ban.A, i - 1).icon" :src="icon(at(state.ban.A, i - 1))">
+            <img v-if="at(state.ban.A, i - 1)" :src="portrait(at(state.ban.A, i - 1))">
           </div>
         </div>
         <div class="deploy-strip" v-if="isDeploy">
-          <div class="deploy-cell" v-for="i in 9" :key="'da' + i">
-            <img v-if="at(state.deploy.A, i - 1) && at(state.deploy.A, i - 1).icon" :src="icon(at(state.deploy.A, i - 1))">
+          <div class="deploy-cell" v-for="i in 9" :key="'da' + i" :style="cardStyle(at(state.deploy.A, i - 1))">
+            <template v-if="at(state.deploy.A, i - 1)">
+              <img :src="portrait(at(state.deploy.A, i - 1))">
+              <span class="portrait-glow"></span>
+            </template>
           </div>
         </div>
       </div>
@@ -64,23 +69,28 @@
         </div>
         <div class="pick-grid">
           <div class="pick-cell" v-for="i in 7" :key="'pb' + i"
-               :class="{filled: at(state.pick.B, i - 1), hot: isHot('B', i - 1)}">
-            <div class="pick-face">
-              <img v-if="at(state.pick.B, i - 1) && at(state.pick.B, i - 1).icon" :src="icon(at(state.pick.B, i - 1))">
+               :class="{filled: at(state.pick.B, i - 1), hot: isHot('B', i - 1)}"
+               :style="cardStyle(at(state.pick.B, i - 1))">
+            <div class="pick-portrait">
+              <template v-if="at(state.pick.B, i - 1)">
+                <img :src="portrait(at(state.pick.B, i - 1))">
+                <span class="portrait-glow"></span>
+              </template>
             </div>
-            <div class="pick-nm">{{ at(state.pick.B, i - 1) ? at(state.pick.B, i - 1).displayName : '' }}</div>
-            <div class="pick-el">{{ meta(at(state.pick.B, i - 1)) }}</div>
           </div>
         </div>
         <div class="ban-label"><span>禁用</span><span>{{ state.ban.B.length }} / 5</span></div>
         <div class="ban-box">
           <div class="ban-cell" v-for="i in 5" :key="'bb' + i" :class="{filled: at(state.ban.B, i - 1)}">
-            <img v-if="at(state.ban.B, i - 1) && at(state.ban.B, i - 1).icon" :src="icon(at(state.ban.B, i - 1))">
+            <img v-if="at(state.ban.B, i - 1)" :src="portrait(at(state.ban.B, i - 1))">
           </div>
         </div>
         <div class="deploy-strip" v-if="isDeploy">
-          <div class="deploy-cell" v-for="i in 9" :key="'db' + i">
-            <img v-if="at(state.deploy.B, i - 1) && at(state.deploy.B, i - 1).icon" :src="icon(at(state.deploy.B, i - 1))">
+          <div class="deploy-cell" v-for="i in 9" :key="'db' + i" :style="cardStyle(at(state.deploy.B, i - 1))">
+            <template v-if="at(state.deploy.B, i - 1)">
+              <img :src="portrait(at(state.deploy.B, i - 1))">
+              <span class="portrait-glow"></span>
+            </template>
           </div>
         </div>
       </div>
