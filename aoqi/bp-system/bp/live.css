@@ -49,9 +49,9 @@ body::after{
   animation:sweep 17s linear infinite;
 }
 
-/* 布局贴底：内容贴视口底部，顶部留出底图（含脸部）展示区 */
-.live{min-height:100vh;display:flex;align-items:flex-end;justify-content:center;padding:24px}
-.live-inner{width:100%;max-width:1500px;display:flex;flex-direction:column;gap:16px}
+/* 布局撑满：arena 顶、阵营板贴底，中间留给底图（含脸部）展示区 */
+.live{min-height:100vh;display:flex;align-items:stretch;justify-content:center;padding:12px 24px 18px}
+.live-inner{width:100%;max-width:1560px;min-height:calc(100vh - 30px);display:flex;flex-direction:column;gap:14px}
 
 /* 玻璃面板通用质感 */
 .arena,.camp{
@@ -97,7 +97,7 @@ body::after{
 .arena-step{font-size:10px;color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.08em}
 
 /* 双方阵营板 */
-.boards{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
+.boards{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
 .camp{
   position:relative;border-radius:var(--r-xl);padding:20px 26px 24px;
   transition:box-shadow .35s var(--ease),border-color .35s var(--ease),background .35s var(--ease);
@@ -122,10 +122,10 @@ body::after{
 .camp-count{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
 /* 7 宫格竖版半身像卡：纯图，无文字标注；底部光带按属性着色 */
-.pick-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:16px}
+.pick-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:18px}
 .pick-cell{min-width:0;transition:transform .3s var(--ease)}
 .pick-portrait{
-  position:relative;width:100%;aspect-ratio:200/476;border-radius:14px;overflow:hidden;
+  position:relative;width:100%;aspect-ratio:200/560;border-radius:14px;overflow:hidden;
   background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(150,170,220,.10));
   box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,0 0 0 1px rgba(2,8,24,.24) inset,0 6px 16px rgba(2,8,24,.22);
   transition:box-shadow .3s var(--ease),transform .3s var(--ease);
@@ -147,10 +147,10 @@ body::after{
 .pick-cell:not(.filled) .portrait-glow{opacity:0}
 
 /* 禁用位：小头像方卡 + 压暗表示禁用，居中对称 */
-.ban-label{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 9px;font-size:12px;color:var(--ink-3);letter-spacing:.08em}
-.ban-box{position:relative;z-index:1;display:flex;justify-content:center;gap:8px}
+.ban-label{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:space-between;margin:12px 0 7px;font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+.ban-box{position:relative;z-index:1;display:flex;justify-content:center;gap:7px}
 .ban-cell{
-  position:relative;width:52px;height:52px;flex:0 0 52px;border-radius:13px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);
+  position:relative;width:44px;height:44px;flex:0 0 44px;border-radius:11px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);
   box-shadow:0 0 0 1px rgba(2,8,24,.22) inset;
   overflow:hidden;transition:background .3s var(--ease),box-shadow .3s var(--ease);
 }
