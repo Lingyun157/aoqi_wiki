@@ -127,8 +127,17 @@ def parse_special_jobs(raw):
     return result
 
 
+# 官网图标库缺失、改用 BWIKI 高清立绘补充的精灵（图标已放入 assets/icons/）
+MANUAL_ICON_IDS = {7722, 7740, 7745, 7748, 7752, 7758, 9998}
+
+
 def find_icon(race_id):
     """返回 (绝对源路径, 相对 BP 目录的文件名)；找不到返回 (None, None)。"""
+    # BWIKI 补充图标：源在 assets/manual_icons（独立于每次重建会清空的 assets/icons）
+    if race_id in MANUAL_ICON_IDS:
+        manual = os.path.join(BP_ROOT, 'assets', 'manual_icons', f'{race_id}.webp')
+        if os.path.isfile(manual):
+            return manual, f'{race_id}.webp'
     webp = os.path.join(ROOT, 'aoqi-agent', 'frontend', 'assets', 'peticons',
                         f'{race_id}.webp')
     if os.path.isfile(webp):
