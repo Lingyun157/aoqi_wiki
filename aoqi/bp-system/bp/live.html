@@ -11,7 +11,7 @@
 
   <div class="live-inner">
     <section class="arena">
-      <div class="arena-side" :class="{active: acting === 'A', winner: state.winner === 'A'}">
+      <div class="arena-side side-a" :class="{active: acting === 'A', winner: state.winner === 'A'}">
         <div class="arena-label">A 方</div>
         <div class="arena-role">{{ acting === 'A' ? (turn.action === 'ban' ? '禁用中' : '选择中') : 'A 阵营' }}</div>
       </div>
@@ -22,14 +22,14 @@
         <div class="arena-step">{{ stepText }}</div>
       </div>
 
-      <div class="arena-side" :class="{active: acting === 'B', winner: state.winner === 'B'}">
+      <div class="arena-side side-b" :class="{active: acting === 'B', winner: state.winner === 'B'}">
         <div class="arena-label">B 方</div>
         <div class="arena-role">{{ acting === 'B' ? (turn.action === 'ban' ? '禁用中' : '选择中') : 'B 阵营' }}</div>
       </div>
     </section>
 
     <section class="boards">
-      <div class="camp" :class="{acting: acting === 'A'}">
+      <div class="camp side-a" :class="{acting: acting === 'A'}">
         <div class="camp-head">
           <span class="camp-name">A 方 · 选择</span>
           <span class="camp-count">{{ state.pick.A.length }} / 7</span>
@@ -57,7 +57,7 @@
         </div>
       </div>
 
-      <div class="camp" :class="{acting: acting === 'B'}">
+      <div class="camp side-b" :class="{acting: acting === 'B'}">
         <div class="camp-head">
           <span class="camp-name">B 方 · 选择</span>
           <span class="camp-count">{{ state.pick.B.length }} / 7</span>
