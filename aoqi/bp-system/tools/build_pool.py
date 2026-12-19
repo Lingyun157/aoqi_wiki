@@ -5,6 +5,7 @@
 数据来源（全部为项目内已有文件，不联网）：
   - output/config/pet/petdictionarydata.json
   - output/config/racetype_config.json
+  - output/config/jobtype_config.json
   - output/config/battleconfig/skill_desc_config.json
   - aoqi-agent/frontend/assets/peticons/*.webp
   - output/peticon/**/peticon*.png
@@ -74,6 +75,26 @@ def parse_element(raw, race_map):
     }
 
 
+def parse_job(raw, job_map):
+    """从字典索引 9 解析职业，取末段有效职业 ID。
+
+    索引 9 形如 "22"（物理神攻）、"29-24"（物理神盾的复合形态）、
+    "43,38-33"（多段复合，主职业取末段 33=魔法神平衡）。
+    展示名去掉"物理/魔法"前缀，保留神速/神攻/神平衡/神盾/神英雄/
+    神召唤师/神巨人/神通灵师/超级英雄/天觉者/幻元师等。
+    """
+    text = str(raw or '')
+    if not text:
+        return ''
+    ids = re.findall(r'\d+', text)
+    for job_id in reversed(ids):
+        name = job_map.get(job_id, '')
+        name = re.sub(r'^(物理|魔法)', '', name)
+        if name and name not in ('备用1', '备用2', '备用3', '备用4', '备用6', '备用7', '世界BOSS', '神职BOSS'):
+            return name
+    return ''
+
+
 def find_icon(race_id):
     """返回 (绝对源路径, 相对 BP 目录的文件名)；找不到返回 (None, None)。"""
     webp = os.path.join(ROOT, 'aoqi-agent', 'frontend', 'assets', 'peticons',
@@ -94,8 +115,10 @@ def main():
     pet_dict = load_json(os.path.join(ROOT, 'output', 'config', 'pet', 'petdictionarydata.json'))
     race_cfg = load_json(os.path.join(ROOT, 'output', 'config', 'racetype_config.json'))
     skill_desc = load_json(os.path.join(ROOT, 'output', 'config', 'battleconfig', 'skill_desc_config.json'))
+    job_cfg = load_json(os.path.join(ROOT, 'output', 'config', 'jobtype_config.json'))
 
     race_map = {str(r['id']): r['nm'] for r in race_cfg.get('race_type', [])}
+    job_map = {str(j['id']): j['nm'] for j in job_cfg.get('job_type', [])}
 
     all_entries = []
     for key, v in pet_dict.items():
@@ -112,7 +135,9 @@ def main():
         race_id = int(key)
 
         element = parse_element(v[8] if len(v) > 8 else '', race_map)
-        sub_element = parse_element(v[9] if len(v) > 9 else '', race_map)
+        # 索引 9 是职业 ID（含复合形态），不是副属性；副属性沿用空值，另存 job 字段
+        job = parse_job(v[9] if len(v) > 9 else '', job_map)
+        sub_element = {'raw': '', 'main': '', 'all': []}
 
         def sid(idx):
             val = v[idx] if len(v) > idx else 0
@@ -140,6 +165,8 @@ def main():
             'element': element['main'],
             'elementRaw': element['raw'],
             'subElement': sub_element['main'] if sub_element['main'] != '未知' else '',
+            'job': job,
+            'jobRaw': str(v[9]) if len(v) > 9 and v[9] else '',
             'position': str(v[39]) if len(v) > 39 and v[39] else '',
             'rarity': str(v[53]) if len(v) > 53 and v[53] else '',
             'roleText': clean_text(v[38] if len(v) > 38 else ''),
@@ -207,15 +234,15 @@ def main():
     # 用数据指纹作为版本号，浏览器缓存自动失效（避免改数据后界面仍是旧的）
     import hashlib
     stamp = hashlib.md5(json.dumps(pool, ensure_ascii=False).encode('utf-8')).hexdigest()[:8]
-    for page in ('director.html', 'player.html'):
+    for page in ('director.html', 'player.html', 'live.html'):
         html_path = os.path.join(BP_ROOT, 'bp', page)
         if not os.path.isfile(html_path):
             continue
         with open(html_path, encoding='utf-8') as f:
             html = f.read()
-        new_html = re.sub(r'(data/pool\.js\?v=)[0-9a-f]+', r'\g<1>' + stamp, html)
-        if new_html == html:
-            new_html = html.replace('../data/pool.js', '../data/pool.js?v=' + stamp)
+        # 统一为单一版本号；兼容已经带 ?v= 或重复拼接的历史文件
+        new_html = re.sub(r'(data/pool\.js)(?:\?v=[0-9a-f]+)*',
+                          lambda m: m.group(1) + '?v=' + stamp, html)
         if new_html != html:
             with open(html_path, 'w', encoding='utf-8') as f:
                 f.write(new_html)

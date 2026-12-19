@@ -87,12 +87,15 @@
         const params = new URLSearchParams(location.search);
         let saved = null;
         try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (e) { saved = null; }
-        const code = params.get('room') || (saved && saved.code);
-        const token = params.get('v') || (saved && saved.token);
+        const urlRoom = params.get('room');
+        const urlToken = params.get('v');
+        const code = urlRoom || (saved && saved.code);
         if (code) {
           roomInput.value = code;
-          if (token) subscribe(code, token);
-          else enter(); // 只有房间号：自动换取只读令牌进入
+          // URL 带 v 时用指定令牌；只有房间号时一律重新换取，
+          // 避免复用 sessionStorage 里其它房间的旧 viewerToken
+          if (urlToken) subscribe(code, urlToken);
+          else enter();
         }
         setInterval(() => { clockSec.value = clock.remaining(state.value); }, 250);
       });
@@ -100,7 +103,7 @@
       return {
         state, connected, roomInput, gateMsg, turn, isDeploy,
         running, urgent, clockText, phaseLabel, acting, stepText,
-        at, icon, isHot, enter
+        at, icon, meta: BP.meta, isHot, enter
       };
     }
   }).mount('#app');

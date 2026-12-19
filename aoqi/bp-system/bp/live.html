@@ -41,7 +41,7 @@
               <img v-if="at(state.pick.A, i - 1) && at(state.pick.A, i - 1).icon" :src="icon(at(state.pick.A, i - 1))">
             </div>
             <div class="pick-nm">{{ at(state.pick.A, i - 1) ? at(state.pick.A, i - 1).displayName : '' }}</div>
-            <div class="pick-el">{{ at(state.pick.A, i - 1) ? at(state.pick.A, i - 1).element : '' }}</div>
+            <div class="pick-el">{{ meta(at(state.pick.A, i - 1)) }}</div>
           </div>
         </div>
         <div class="ban-label"><span>禁用</span><span>{{ state.ban.A.length }} / 5</span></div>
@@ -69,7 +69,7 @@
               <img v-if="at(state.pick.B, i - 1) && at(state.pick.B, i - 1).icon" :src="icon(at(state.pick.B, i - 1))">
             </div>
             <div class="pick-nm">{{ at(state.pick.B, i - 1) ? at(state.pick.B, i - 1).displayName : '' }}</div>
-            <div class="pick-el">{{ at(state.pick.B, i - 1) ? at(state.pick.B, i - 1).element : '' }}</div>
+            <div class="pick-el">{{ meta(at(state.pick.B, i - 1)) }}</div>
           </div>
         </div>
         <div class="ban-label"><span>禁用</span><span>{{ state.ban.B.length }} / 5</span></div>
@@ -98,7 +98,7 @@
 </div>
 
 <script src="vendor/vue.global.prod.js"></script>
-<script src="../data/pool.js?v=8c6b61be"></script>
+<script src="../data/pool.js?v=fc770498"></script>
 <script src="rules.js"></script>
 <script src="common.js"></script>
 <script src="live.js"></script>

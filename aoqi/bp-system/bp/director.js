@@ -225,7 +225,7 @@
         state, room, keys, clockSec, toast, joined, turn, poolList, used,
         running, canAct, canPause, isDeploy, urgent, clockText, statusText, feed,
         phaseLabel, acting, stepText,
-        at, icon, isHot, control, inviteUrl, playerBase, copyInvite, seatText, isOnline,
+        at, icon, meta: BP.meta, isHot, control, inviteUrl, playerBase, copyInvite, seatText, isOnline,
         liveUrl, copyLive, openLive
       };
     }

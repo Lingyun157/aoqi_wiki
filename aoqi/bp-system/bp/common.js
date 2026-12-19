@@ -71,6 +71,12 @@
   }
 
   /* ---------- 展示辅助 ---------- */
+  // 精灵副标题：属性 · 职业（同行显示，保持简洁）
+  function meta(pet) {
+    if (!pet) return '';
+    return [pet.element, pet.job].filter(Boolean).join(' · ');
+  }
+
   function fmtClock(sec) {
     sec = Math.max(0, Math.round(sec));
     return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
@@ -85,7 +91,7 @@
     };
   }
 
-  /* ---------- 精灵卡：仅头像 + 名字 + 属性 ---------- */
+  /* ---------- 精灵卡：头像 + 名字 + 属性 · 职业 ---------- */
   const petCard = {
     name: 'pet-card',
     props: {
@@ -105,15 +111,15 @@
         </div>
         <template v-if="pet">
           <div class="nm">{{ pet.displayName }}</div>
-          <div class="el">{{ pet.element }}</div>
+          <div class="el">{{ meta(pet) }}</div>
         </template>
       </div>`,
-    setup() { return { ICON_BASE }; }
+    setup() { return { ICON_BASE, meta }; }
   };
 
   window.BP = {
     R, POOL, CHAR,
     createRoom, joinRoom, joinByRoom, roomInfo, sendControl, sendAction, sendDeploy, connect,
-    fmtClock, makeClock, petCard
+    fmtClock, makeClock, meta, petCard
   };
 })();
