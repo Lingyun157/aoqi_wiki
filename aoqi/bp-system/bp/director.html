@@ -44,74 +44,86 @@
     </div>
   </header>
 
+  <section class="arena">
+    <div class="arena-side" :class="{active: acting === 'A', winner: state.winner === 'A'}">
+      <div class="arena-label">A 方</div>
+      <div class="arena-role">{{ acting === 'A' ? (turn.action === 'ban' ? '禁用中' : '选择中') : 'A 阵营' }}</div>
+    </div>
+
+    <div class="arena-center">
+      <div class="arena-phase">{{ phaseLabel }}</div>
+      <div class="arena-clock" :class="{urgent: urgent}">{{ clockText }}</div>
+      <div class="arena-step">{{ stepText }}</div>
+    </div>
+
+    <div class="arena-side" :class="{active: acting === 'B', winner: state.winner === 'B'}">
+      <div class="arena-label">B 方</div>
+      <div class="arena-role">{{ acting === 'B' ? (turn.action === 'ban' ? '禁用中' : '选择中') : 'B 阵营' }}</div>
+    </div>
+  </section>
+
   <p class="status">{{ statusText }}</p>
 
   <section class="stage stage-director">
-    <div class="camp" :class="{acting: turn && turn.side === 'A'}">
+    <div class="camp" :class="{acting: acting === 'A'}">
       <div class="camp-head">
-        <span class="camp-name">A 方</span>
+        <span class="camp-name">A 方 · 选择</span>
         <span class="camp-count">{{ state.pick.A.length }} / 7</span>
       </div>
+      <div class="pick-grid">
+        <div class="pick-cell" v-for="i in 7" :key="'pa' + i"
+             :class="{filled: at(state.pick.A, i - 1), hot: isHot('A', i - 1)}">
+          <div class="pick-face">
+            <img v-if="at(state.pick.A, i - 1) && at(state.pick.A, i - 1).icon" :src="icon(at(state.pick.A, i - 1))">
+          </div>
+          <div class="pick-nm">{{ at(state.pick.A, i - 1) ? at(state.pick.A, i - 1).displayName : '' }}</div>
+          <div class="pick-el">{{ at(state.pick.A, i - 1) ? at(state.pick.A, i - 1).element : '' }}</div>
+        </div>
+      </div>
+      <div class="ban-label"><span>禁用</span><span>{{ state.ban.A.length }} / 5</span></div>
       <div class="ban-box">
         <div class="ban-cell" v-for="i in 5" :key="'ba' + i" :class="{filled: at(state.ban.A, i - 1)}">
           <img v-if="at(state.ban.A, i - 1) && at(state.ban.A, i - 1).icon" :src="icon(at(state.ban.A, i - 1))">
-          <svg v-else-if="i === 5" class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-        </div>
-      </div>
-      <div class="slot-list">
-        <div class="slot-row" v-for="i in 7" :key="'pa' + i"
-             :class="{filled: at(state.pick.A, i - 1), hot: isHot('A', i - 1)}">
-          <div class="slot-face">
-            <img v-if="at(state.pick.A, i - 1) && at(state.pick.A, i - 1).icon" :src="icon(at(state.pick.A, i - 1))">
-          </div>
-          <div class="slot-info">
-            <div class="slot-nm">{{ at(state.pick.A, i - 1) ? at(state.pick.A, i - 1).displayName : '' }}</div>
-            <div class="slot-el">{{ at(state.pick.A, i - 1) ? at(state.pick.A, i - 1).element : '' }}</div>
-          </div>
-          <span class="slot-mark"></span>
         </div>
       </div>
     </div>
 
-    <div class="pool-center">
-      <div class="pool-center-head">
-        <span>选择池</span>
-        <span class="pool-center-count">{{ poolList.length }}</span>
-      </div>
-      <div class="pool-center-grid">
-        <div class="pool-card" v-for="c in poolList" :key="c.id" :class="{used: used.has(c.id)}">
-          <div class="pool-card-face">
-            <img v-if="c.icon" :src="icon(c)" :alt="c.displayName">
-          </div>
-          <div class="pool-card-nm">{{ c.displayName }}</div>
-          <div class="pool-card-el">{{ c.element }}</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="camp" :class="{acting: turn && turn.side === 'B'}">
+    <div class="camp" :class="{acting: acting === 'B'}">
       <div class="camp-head">
-        <span class="camp-name">B 方</span>
+        <span class="camp-name">B 方 · 选择</span>
         <span class="camp-count">{{ state.pick.B.length }} / 7</span>
       </div>
+      <div class="pick-grid">
+        <div class="pick-cell" v-for="i in 7" :key="'pb' + i"
+             :class="{filled: at(state.pick.B, i - 1), hot: isHot('B', i - 1)}">
+          <div class="pick-face">
+            <img v-if="at(state.pick.B, i - 1) && at(state.pick.B, i - 1).icon" :src="icon(at(state.pick.B, i - 1))">
+          </div>
+          <div class="pick-nm">{{ at(state.pick.B, i - 1) ? at(state.pick.B, i - 1).displayName : '' }}</div>
+          <div class="pick-el">{{ at(state.pick.B, i - 1) ? at(state.pick.B, i - 1).element : '' }}</div>
+        </div>
+      </div>
+      <div class="ban-label"><span>禁用</span><span>{{ state.ban.B.length }} / 5</span></div>
       <div class="ban-box">
         <div class="ban-cell" v-for="i in 5" :key="'bb' + i" :class="{filled: at(state.ban.B, i - 1)}">
           <img v-if="at(state.ban.B, i - 1) && at(state.ban.B, i - 1).icon" :src="icon(at(state.ban.B, i - 1))">
-          <svg v-else-if="i === 5" class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
         </div>
       </div>
-      <div class="slot-list">
-        <div class="slot-row" v-for="i in 7" :key="'pb' + i"
-             :class="{filled: at(state.pick.B, i - 1), hot: isHot('B', i - 1)}">
-          <div class="slot-face">
-            <img v-if="at(state.pick.B, i - 1) && at(state.pick.B, i - 1).icon" :src="icon(at(state.pick.B, i - 1))">
-          </div>
-          <div class="slot-info">
-            <div class="slot-nm">{{ at(state.pick.B, i - 1) ? at(state.pick.B, i - 1).displayName : '' }}</div>
-            <div class="slot-el">{{ at(state.pick.B, i - 1) ? at(state.pick.B, i - 1).element : '' }}</div>
-          </div>
-          <span class="slot-mark"></span>
+    </div>
+  </section>
+
+  <section class="pool-center">
+    <div class="pool-center-head">
+      <span>选择池</span>
+      <span class="pool-center-count">{{ poolList.length }}</span>
+    </div>
+    <div class="pool-center-grid">
+      <div class="pool-card" v-for="c in poolList" :key="c.id" :class="{used: used.has(c.id)}">
+        <div class="pool-card-face">
+          <img v-if="c.icon" :src="icon(c)" :alt="c.displayName">
         </div>
+        <div class="pool-card-nm">{{ c.displayName }}</div>
+        <div class="pool-card-el">{{ c.element }}</div>
       </div>
     </div>
   </section>

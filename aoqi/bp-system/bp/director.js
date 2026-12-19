@@ -64,6 +64,27 @@
         if (!t) return '';
         return t.side + ' 方' + (t.action === 'ban' ? '禁用' : '选择') + ' · ' + (state.value.step + 1) + ' / 24';
       });
+      const phaseLabel = computed(() => {
+        const p = state.value.phase;
+        if (p === 'idle') return '准备阶段';
+        if (p === 'ban') return '禁用阶段';
+        if (p === 'pick') return '选择阶段';
+        if (p === 'deploy') return '布阵阶段';
+        if (p === 'done') return '已完成';
+        return String(p).toUpperCase();
+      });
+      const acting = computed(() => {
+        const p = state.value.phase;
+        if (p !== 'ban' && p !== 'pick') return '';
+        const t = turn.value;
+        return t ? t.side : '';
+      });
+      const stepText = computed(() => {
+        const p = state.value.phase;
+        if (p === 'idle' || p === 'done') return '';
+        if (p === 'deploy') return '布阵 · 120s';
+        return (state.value.step + 1) + ' / 24';
+      });
       const feed = computed(() => state.value.log.slice(-12).reverse().map(l => {
         const d = new Date(l.t);
         const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
@@ -179,6 +200,7 @@
       return {
         state, room, keys, clockSec, toast, joined, turn, poolList, used,
         running, canAct, canPause, isDeploy, urgent, clockText, statusText, feed,
+        phaseLabel, acting, stepText,
         at, icon, isHot, control, inviteUrl, playerBase, copyInvite, seatText, isOnline
       };
     }
