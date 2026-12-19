@@ -11,9 +11,13 @@
 
   <section class="gate" v-if="!joined">
     <h1 class="gate-title">进入比赛</h1>
-    <input class="gate-input" v-model.trim="keyInput" placeholder="邀请码" maxlength="8"
-           @keyup.enter="enter" autocapitalize="characters" autocomplete="off">
-    <button class="pill solid" :disabled="!keyInput" @click="enter">进入</button>
+    <p class="gate-sub">输入导播提供的房间号</p>
+    <input class="gate-input room" v-model.trim="roomInput" placeholder="4 位房间号" maxlength="4"
+           inputmode="numeric" @keyup.enter="enter('A')" autocomplete="off">
+    <div class="gate-sides">
+      <button class="pill solid" :disabled="!roomInput" @click="enter('A')">以 A 方进入</button>
+      <button class="pill solid" :disabled="!roomInput" @click="enter('B')">以 B 方进入</button>
+    </div>
     <p class="gate-msg" v-if="gateMsg">{{ gateMsg }}</p>
   </section>
 

@@ -10,7 +10,7 @@
   createApp({
     setup() {
       const joined = ref(false);
-      const keyInput = ref('');
+      const roomInput = ref('');
       const gateMsg = ref('');
       const state = ref(R.initialState());
       const side = ref('A');
@@ -76,12 +76,13 @@
         clockSec.value = clock.remaining(data.state);
       }
 
-      async function enter() {
-        const key = keyInput.value.toUpperCase();
-        if (!key) return;
+      async function enter(chosenSide, savedToken) {
+        const codeIn = String(roomInput.value || '').trim();
+        const useSide = chosenSide === 'B' ? 'B' : 'A';
+        if (!/^\d{4}$/.test(codeIn)) { gateMsg.value = '请输入 4 位房间号'; return; }
         gateMsg.value = '';
         try {
-          const data = await BP.joinRoom(key);
+          const data = await BP.joinByRoom(codeIn, useSide, savedToken);
           token.value = data.token;
           code.value = data.code;
           side.value = data.side;
@@ -144,10 +145,28 @@
       onMounted(async () => {
         setInterval(() => { clockSec.value = clock.remaining(state.value); }, 250);
 
-        const urlKey = new URLSearchParams(location.search).get('key');
+        const params = new URLSearchParams(location.search);
+        // 链接带房间号和阵营时直接入场，方便导播把两条链接分别发给选手
+        const urlRoom = params.get('room');
+        const urlSide = params.get('side');
+        if (urlRoom && urlSide) {
+          roomInput.value = urlRoom;
+          await enter(urlSide);
+          return;
+        }
+        // 兼容旧邀请码链接
+        const urlKey = params.get('key');
         if (urlKey) {
-          keyInput.value = urlKey.toUpperCase();
-          await enter();
+          try {
+            const data = await BP.joinRoom(urlKey.toUpperCase());
+            token.value = data.token;
+            code.value = data.code;
+            side.value = data.side;
+            apply(data);
+            sessionStorage.setItem(STORE, JSON.stringify({ code: data.code, token: data.token, side: data.side }));
+            joined.value = true;
+            link = BP.connect(data.code, data.token, apply, null);
+          } catch (e) { gateMsg.value = e.message; }
           return;
         }
 
@@ -165,12 +184,12 @@
               joined.value = true;
               link = BP.connect(saved.code, saved.token, apply, null);
             }
-          } catch (e) { /* 回到输入邀请码 */ }
+          } catch (e) { /* 回到输入房间号 */ }
         }
       });
 
       return {
-        BP, joined, keyInput, gateMsg, state, side, opp, query, element, selected, overCell, toast,
+        BP, joined, roomInput, gateMsg, state, side, opp, query, element, selected, overCell, toast,
         running, isDeploy, urgent, clockText, statusText, myTurn, used, elements, filtered, bench,
         at, enter, pick, onDrag, drop, tapCell
       };

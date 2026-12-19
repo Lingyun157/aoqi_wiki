@@ -12,6 +12,7 @@
   <header class="masthead">
     <div class="room">
       <div class="room-code">{{ room.code }}</div>
+      <div class="room-hint">把房间号发给两位选手，各自选阵营进入</div>
       <div class="invites">
         <button class="link" v-for="s in ['A','B']" :key="s" @click="copyInvite(s)">
           <span class="who">{{ s }}</span>

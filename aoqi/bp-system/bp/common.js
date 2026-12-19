@@ -22,6 +22,7 @@
 
   function createRoom() { return request('POST', '/api/room'); }
   function joinRoom(key) { return request('POST', '/api/join', { key }); }
+  function joinByRoom(code, side, token) { return request('POST', '/api/joinByRoom', { code, side, token: token || '' }); }
   function roomInfo() { return request('GET', '/api/info'); }
   function sendControl(code, token, cmd) { return request('POST', '/api/room/' + code + '/control', { token, cmd }); }
   function sendAction(code, token, type, id) { return request('POST', '/api/room/' + code + '/action', { token, type, id }); }
@@ -106,7 +107,7 @@
 
   window.BP = {
     R, POOL, CHAR,
-    createRoom, joinRoom, roomInfo, sendControl, sendAction, sendDeploy, connect,
+    createRoom, joinRoom, joinByRoom, roomInfo, sendControl, sendAction, sendDeploy, connect,
     fmtClock, makeClock, petCard
   };
 })();

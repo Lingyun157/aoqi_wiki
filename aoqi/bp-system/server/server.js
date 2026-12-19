@@ -1,8 +1,10 @@
 /* 奥奇 1v1 BP · 房间服务器（零依赖，Node 内置 http + SSE）
  *
- * 导播的电脑运行本服务，选手用局域网其它电脑访问：
- *   导播端  http://<导播IP>:8765/
- *   选手端  http://<导播IP>:8766/
+ * 两种启动方式：
+ *   本地局域网：node server/server.js
+ *     导播端 http://<导播IP>:8765/   选手端 http://<导播IP>:8766/
+ *   跨网公网：node server/online.js （自动开 Cloudflare 隧道）
+ *     导播端与选手端共用一条公网地址，凭 4 位房间号进入
  *
  * 服务端是唯一权威：规则由 rules.js 在服务端推进，超时也由服务端判定，
  * 客户端只负责渲染与提交操作，任何一台电脑掉线都不会影响比赛。
@@ -20,7 +22,9 @@ const ROOT = path.resolve(__dirname, '..');
 const DIRECTOR_PORT = Number(process.env.BP_DIRECTOR_PORT || 8765);
 const PLAYER_PORT = Number(process.env.BP_PLAYER_PORT || 8766);
 const HOST = process.env.BP_HOST || '0.0.0.0';
+const ONLINE_PORT = Number(process.env.BP_ONLINE_PORT || 8767);
 const ROOM_TTL = 6 * 60 * 60 * 1000;
+const TUNNEL_FILE = path.join(ROOT, 'data', 'tunnel.json');
 
 const pool = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'characters.json'), 'utf8'));
 const POOL_IDS = new Set(pool.map(c => c.id));
@@ -58,8 +62,8 @@ function createRoom() {
     directorToken: newToken(),
     // 席位在建房时就生成邀请码，导播可立即把两条链接发给两位选手
     seats: {
-      A: { key: newKey(), token: null },
-      B: { key: newKey(), token: null }
+      A: { key: newKey(), token: null, lastSeen: 0 },
+      B: { key: newKey(), token: null, lastSeen: 0 }
     },
     clients: new Set(),
     touchedAt: Date.now()
@@ -76,11 +80,23 @@ function publicRoom(room) {
   };
 }
 
+/* 公网地址由 online.js 启动隧道后写入 data/tunnel.json */
+function tunnelUrl() {
+  try {
+    const t = JSON.parse(fs.readFileSync(TUNNEL_FILE, 'utf8'));
+    return t && t.url ? t.url : '';
+  } catch (e) { return ''; }
+}
+
 function roleOf(room, token) {
   if (!token) return null;
   if (token === room.directorToken) return { role: 'director' };
   for (const side of ['A', 'B']) {
-    if (room.seats[side].token && room.seats[side].token === token) return { role: 'player', side };
+    const seat = room.seats[side];
+    if (seat.token && seat.token === token) {
+      seat.lastSeen = Date.now(); // 活跃标记，用于防抢位
+      return { role: 'player', side };
+    }
   }
   return null;
 }
@@ -233,7 +249,9 @@ async function handleApi(req, res, url) {
       primaryIp: lan.primary,
       lanIps: lan.all,
       directorPort: DIRECTOR_PORT,
-      playerPort: PLAYER_PORT
+      playerPort: PLAYER_PORT,
+      onlinePort: ONLINE_PORT,
+      publicUrl: tunnelUrl()
     });
   }
 
@@ -247,6 +265,25 @@ async function handleApi(req, res, url) {
     });
   }
 
+  // 选手凭「房间号 + 阵营」加入（跨网场景：一个房间号发给两人，各自选边）
+  if (parts[1] === 'joinByRoom' && req.method === 'POST') {
+    const code = String(body.code || '').trim();
+    const side = body.side === 'B' ? 'B' : body.side === 'A' ? 'A' : null;
+    if (!code || !side) return sendJSON(res, 400, { error: '缺少房间号或阵营' });
+    const room = rooms.get(code);
+    if (!room) return sendJSON(res, 404, { error: '房间号不存在或已过期' });
+    const seat = room.seats[side];
+    // 席位已被占用且最近 20 秒仍活跃：拒绝抢位；否则视为旧连接失效，允许接管
+    if (seat.token && now - seat.lastSeen < 20000 && body.token !== seat.token) {
+      return sendJSON(res, 409, { error: side + ' 方席位已有人，请确认是否选错阵营' });
+    }
+    seat.token = body.token && body.token === seat.token ? seat.token : newToken();
+    seat.lastSeen = now;
+    room.touchedAt = now;
+    broadcast(room);
+    return sendJSON(res, 200, { code: room.code, side, token: seat.token, ...snapshot(room) });
+  }
+
   // 选手只需凭邀请码加入：服务端按邀请码定位房间与阵营
   if (parts[1] === 'join' && req.method === 'POST') {
     const key = String(body.key || '').toUpperCase();
@@ -255,6 +292,7 @@ async function handleApi(req, res, url) {
     const side = room.seats.A.key === key ? 'A' : 'B';
     const seat = room.seats[side];
     if (!seat.token) seat.token = newToken();
+    seat.lastSeen = now;
     room.touchedAt = now;
     broadcast(room);
     return sendJSON(res, 200, { code: room.code, side, token: seat.token, ...snapshot(room) });
@@ -324,16 +362,29 @@ async function handleApi(req, res, url) {
 }
 
 function createServer(kind) {
+  const unified = kind === 'unified';
   return http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname.startsWith('/api/')) {
       handleApi(req, res, url).catch(err => sendJSON(res, 400, { error: err.message || '请求处理失败' }));
       return;
     }
-    if (url.pathname === '/' || url.pathname === '/index.html') {
-      // 跳到真实页面路径，保证页面内的相对资源（样式、脚本、图标）能正确解析
-      res.writeHead(302, { Location: '/bp/' + (kind === 'director' ? 'director.html' : 'player.html') + url.search });
-      return res.end();
+    // 统一端口：/ 为导播端，/p 为选手端（跨网时只暴露一个公网地址）
+    if (unified) {
+      if (['/p', '/player', '/player.html'].includes(url.pathname)) {
+        res.writeHead(302, { Location: '/bp/player.html' + url.search });
+        return res.end();
+      }
+      if (['/', '/index.html', '/d', '/director'].includes(url.pathname)) {
+        res.writeHead(302, { Location: '/bp/director.html' + url.search });
+        return res.end();
+      }
+    } else {
+      if (url.pathname === '/' || url.pathname === '/index.html') {
+        // 跳到真实页面路径，保证页面内的相对资源（样式、脚本、图标）能正确解析
+        res.writeHead(302, { Location: '/bp/' + (kind === 'director' ? 'director.html' : 'player.html') + url.search });
+        return res.end();
+      }
     }
     serveStatic(res, decodeURIComponent(url.pathname));
   });
@@ -359,4 +410,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer, rooms, snapshot, applyControl, POOL_IDS, ticker };
+module.exports = { createServer, rooms, snapshot, applyControl, POOL_IDS, ticker, tunnelUrl, ONLINE_PORT };

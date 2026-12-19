@@ -1,0 +1,3 @@
+# 运行时生成：公网隧道启动后写入的真实地址，每次启动都会变化
+data/tunnel.json
+tools/parts/

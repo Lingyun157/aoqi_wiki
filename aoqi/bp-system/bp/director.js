@@ -13,7 +13,7 @@
       const room = ref({ code: '', joined: { A: false, B: false } });
       const keys = ref({ A: '', B: '' });
       const token = ref('');
-      const host = ref({ primaryIp: '', lanIps: [], playerPort: 8766 });
+      const host = ref({ primaryIp: '', lanIps: [], playerPort: 8766, publicUrl: '' });
       const clockSec = ref(0);
       const toast = ref('');
       const clock = BP.makeClock();
@@ -67,10 +67,19 @@
         clockSec.value = clock.remaining(data.state);
       }
 
-      function inviteUrl(side) {
+      // 跨网：与导播端共用一条公网地址，选手端在 /p；本地：仍用选手端口
+      function playerBase() {
+        const pub = (host.value.publicUrl || '').replace(/\/$/, '');
+        if (pub) return pub + '/p';
+        // 通过公网域名访问时，直接用当前来源，保证两端同一地址
         const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-        const ip = local ? (host.value.primaryIp || location.hostname) : location.hostname;
-        return 'http://' + ip + ':' + host.value.playerPort + '/?key=' + keys.value[side];
+        if (!local) return location.origin + '/p';
+        // 本机访问：局域网用选手端口
+        const ip = host.value.primaryIp || location.hostname;
+        return 'http://' + ip + ':' + host.value.playerPort + '/';
+      }
+      function inviteUrl(side) {
+        return playerBase() + '?room=' + room.value.code + '&side=' + side;
       }
 
       async function copyInvite(side) {
@@ -91,8 +100,16 @@
         }
       }
 
+      async function refreshHost() {
+        try {
+          const info = await BP.roomInfo();
+          // 隧道地址拿到后就不覆盖，避免偶发失败把正确地址清空
+          if (info.publicUrl || !host.value.publicUrl) host.value = info;
+        } catch (e) { /* 用上一次结果兜底 */ }
+      }
+
       async function boot() {
-        try { host.value = await BP.roomInfo(); } catch (e) { /* 用默认主机名兜底 */ }
+        await refreshHost();
 
         const params = new URLSearchParams(location.search);
         let saved = null;
@@ -127,12 +144,18 @@
       onMounted(() => {
         boot().catch(e => say(e.message));
         setInterval(() => { clockSec.value = clock.remaining(state.value); }, 250);
+        // 隧道地址在启动后几秒才就绪，持续刷新直到拿到公网地址
+        let tries = 0;
+        const hostTimer = setInterval(async () => {
+          if (host.value.publicUrl || ++tries > 30) return clearInterval(hostTimer);
+          await refreshHost();
+        }, 1500);
       });
 
       return {
         state, room, keys, clockSec, toast,
         running, canAct, canPause, isDeploy, urgent, clockText, statusText, feed,
-        at, control, inviteUrl, copyInvite
+        at, control, inviteUrl, playerBase, copyInvite
       };
     }
   }).component('pet-card', BP.petCard).mount('#app');
