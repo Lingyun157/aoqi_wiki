@@ -9,31 +9,38 @@
 <body>
 <div id="app" v-cloak class="page">
 
-  <section class="gate" v-if="!joined">
-    <h1 class="gate-title">进入比赛</h1>
-    <p class="gate-sub">输入导播提供的房间号</p>
-    <input class="gate-input room" v-model.trim="roomInput" placeholder="4 位房间号" maxlength="4"
-           inputmode="numeric" @keyup.enter="enter('A')" autocomplete="off">
-    <div class="gate-sides">
-      <button class="pill solid" :disabled="!roomInput" @click="enter('A')">以 A 方进入</button>
-      <button class="pill solid" :disabled="!roomInput" @click="enter('B')">以 B 方进入</button>
-    </div>
-    <p class="gate-msg" v-if="gateMsg">{{ gateMsg }}</p>
-  </section>
+  <div class="gate-wrapper" v-if="!joined">
+    <section class="gate">
+      <h1 class="gate-title">进入比赛</h1>
+      <p class="gate-sub">输入导播提供的房间号，选择你的阵营</p>
+      <input class="gate-input room" v-model.trim="roomInput" placeholder="4 位房间号" maxlength="4"
+             inputmode="numeric" @keyup.enter="enter('A')" autocomplete="off">
+      <div class="gate-sides">
+        <button class="btn solid" :disabled="!roomInput" @click="enter('A')">以 A 方进入</button>
+        <button class="btn solid" :disabled="!roomInput" @click="enter('B')">以 B 方进入</button>
+      </div>
+      <p class="gate-msg" v-if="gateMsg">{{ gateMsg }}</p>
+    </section>
+  </div>
 
   <template v-else>
-    <header class="masthead">
-      <div class="room">
-        <div class="room-code">{{ side }}</div>
-        <div class="room-sub">{{ statusText }}</div>
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="brand">
+          <span class="brand-mark">{{ side }}</span>
+          <div>
+            <div class="room-code">{{ roomCode }}</div>
+            <div class="room-sub">{{ statusText }}</div>
+          </div>
+        </div>
+        <div class="clock" :class="{urgent: urgent}">{{ clockText }}</div>
       </div>
-      <div class="clock" :class="{urgent: urgent}">{{ clockText }}</div>
     </header>
 
     <section class="stage">
       <div class="side" :class="'side-' + side.toLowerCase()">
         <div class="side-head">
-          <span class="side-name">{{ side }}</span>
+          <span class="side-name">{{ side }} 方</span>
           <span class="side-count">{{ state.pick[side].length }} / 7</span>
         </div>
         <div class="row row-ban">
@@ -46,7 +53,7 @@
 
       <div class="side" :class="'side-' + opp.toLowerCase()">
         <div class="side-head">
-          <span class="side-name">{{ opp }}</span>
+          <span class="side-name">{{ opp }} 方</span>
           <span class="side-count">{{ state.pick[opp].length }} / 7</span>
         </div>
         <div class="row row-ban">
@@ -60,7 +67,7 @@
 
     <section class="pool" v-if="!isDeploy">
       <div class="pool-head">
-        <input class="search" type="search" v-model="query" placeholder="搜索">
+        <input class="search" type="search" v-model="query" placeholder="搜索精灵">
         <div class="filters">
           <button class="chip" :class="{on: !element}" @click="element = ''">全部</button>
           <button class="chip" v-for="e in elements" :key="e" :class="{on: element === e}" @click="element = e">{{ e }}</button>
@@ -75,6 +82,7 @@
 
     <section class="deploy" v-else>
       <div class="board-block">
+        <div class="board-title">布阵 · 3 × 3</div>
         <div class="board">
           <div class="cell" v-for="i in 9" :key="'c' + i"
                :class="{over: overCell === i - 1, filled: state.deploy[side][i - 1] != null}"
@@ -90,6 +98,7 @@
         </div>
       </div>
       <div class="bench-block">
+        <div class="board-title">待布阵</div>
         <div class="bench">
           <pet-card v-for="id in bench" :key="id" :pet="BP.CHAR[id]" drag
                     :selected="selected === id"

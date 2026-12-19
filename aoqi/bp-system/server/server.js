@@ -73,9 +73,14 @@ function createRoom() {
 }
 
 function publicRoom(room) {
+  const online = { A: false, B: false };
+  for (const c of room.clients) {
+    if (c.role === 'player' && c.side) online[c.side] = true;
+  }
   return {
     code: room.code,
     joined: { A: !!room.seats.A.token, B: !!room.seats.B.token },
+    online,
     serverTime: Date.now()
   };
 }
@@ -105,9 +110,10 @@ function snapshot(room) {
   return { room: publicRoom(room), state: room.state };
 }
 
-function broadcast(room) {
+function broadcast(room, except) {
   const payload = 'data: ' + JSON.stringify(snapshot(room)) + '\n\n';
   for (const client of room.clients) {
+    if (client === except) continue;
     try { client.res.write(payload); } catch (e) { room.clients.delete(client); }
   }
 }
@@ -332,7 +338,17 @@ async function handleApi(req, res, url) {
     res.write('data: ' + JSON.stringify(snapshot(room)) + '\n\n');
     const client = { res, role: who.role, side: who.side || null };
     room.clients.add(client);
-    req.on('close', () => room.clients.delete(client));
+    // 选手上线/掉线会改变在线状态，通知其他人（不含自己，避免首帧重复）
+    broadcast(room, client);
+    // 隧道/代理会回收空闲长连接，心跳注释帧保活（EventSource 会忽略冒号开头的行）
+    const beat = setInterval(() => {
+      try { res.write(': ping\n\n'); } catch (e) { clearInterval(beat); }
+    }, 15000);
+    req.on('close', () => {
+      clearInterval(beat);
+      room.clients.delete(client);
+      broadcast(room);
+    });
     return;
   }
 

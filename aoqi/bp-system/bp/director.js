@@ -27,12 +27,28 @@
       const urgent = computed(() => running.value && clockSec.value <= 20);
       const clockText = computed(() => BP.fmtClock(clockSec.value));
       const turn = computed(() => R.currentTurn(state.value));
+      // 席位实时状态：SSE 与轮询都会刷新 room，这里只做读取
+      const joined = computed(() => {
+        const j = (room.value && room.value.joined) || {};
+        return { A: !!j.A, B: !!j.B };
+      });
+      function isOnline(side) {
+        const o = (room.value && room.value.online) || {};
+        return !!o[side];
+      }
+      function seatText(side) {
+        if (isOnline(side)) return '已加入';
+        if (joined.value[side]) return '已离开';
+        return '等待中';
+      }
       const statusText = computed(() => {
         const p = state.value.phase;
         if (p === 'idle') {
-          const j = room.value.joined || {};
-          if (!j.A || !j.B) return '等待选手加入';
-          return '等待开始';
+          const j = joined.value;
+          if (!j.A && !j.B) return '等待两位选手加入';
+          if (!j.A) return 'A 方尚未加入 · B 方已就位';
+          if (!j.B) return 'B 方尚未加入 · A 方已就位';
+          return '双方已就位 · 等待开始';
         }
         if (p === 'done') return 'BP 已结束';
         if (p === 'deploy') return '布阵中';
@@ -153,9 +169,9 @@
       });
 
       return {
-        state, room, keys, clockSec, toast,
+        state, room, keys, clockSec, toast, joined,
         running, canAct, canPause, isDeploy, urgent, clockText, statusText, feed,
-        at, control, inviteUrl, playerBase, copyInvite
+        at, control, inviteUrl, playerBase, copyInvite, seatText, isOnline
       };
     }
   }).component('pet-card', BP.petCard).mount('#app');

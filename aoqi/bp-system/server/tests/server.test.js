@@ -199,6 +199,25 @@ function openStream(port, urlPath) {
   assert.strictEqual(afterDeploy.json.state.deploy.A.filter(x => x != null).length, 7);
   ok('布阵计时到期后剩余精灵自动入位');
 
+  // 18. 导播端实时收到选手加入/在线状态（回归：此前界面无逐席显示）
+  const live = await call(dPort, 'POST', '/api/room');
+  const liveStream = await openStream(dPort, '/api/room/' + live.json.code + '/stream?token=' + live.json.token);
+  const snap0 = await liveStream.next();
+  assert.strictEqual(snap0.room.joined.A, false);
+  const liveJoin = await call(dPort, 'POST', '/api/joinByRoom', { code: live.json.code, side: 'A' });
+  const snap1 = await liveStream.next();
+  assert.strictEqual(snap1.room.joined.A, true);
+  assert.strictEqual(snap1.room.online.A, false); // 只加入、尚未打开选手 SSE
+  ok('导播 SSE 实时收到选手 A 加入状态');
+
+  // 沿用同一令牌建连，避免防抢位拒绝；close 时 broadcast 会通知导播端下线
+  const playerStream = await openStream(pPort, '/api/room/' + live.json.code + '/stream?token=' + liveJoin.json.token);
+  const snap2 = await liveStream.next();
+  assert.strictEqual(snap2.room.online.A, true);
+  ok('导播 SSE 实时收到选手上线状态');
+  playerStream.close();
+  liveStream.close();
+
   stream.close();
   director.close();
   player.close();

@@ -27,6 +27,7 @@
       let toastTimer = null;
 
       const opp = computed(() => (side.value === 'A' ? 'B' : 'A'));
+      const roomCode = computed(() => code.value || '—');
       const running = computed(() => !!state.value.timer && state.value.timer.running);
       const isDeploy = computed(() => state.value.phase === 'deploy' || state.value.phase === 'done');
       const urgent = computed(() => running.value && clockSec.value <= 20);
@@ -189,7 +190,7 @@
       });
 
       return {
-        BP, joined, roomInput, gateMsg, state, side, opp, query, element, selected, overCell, toast,
+        BP, joined, roomInput, gateMsg, state, side, opp, roomCode, query, element, selected, overCell, toast,
         running, isDeploy, urgent, clockText, statusText, myTurn, used, elements, filtered, bench,
         at, enter, pick, onDrag, drop, tapCell
       };

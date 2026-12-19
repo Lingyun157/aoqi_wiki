@@ -9,18 +9,39 @@
 <body>
 <div id="app" v-cloak class="page">
 
-  <header class="masthead">
-    <div class="room">
-      <div class="room-code">{{ room.code }}</div>
-      <div class="room-hint">把房间号发给两位选手，各自选阵营进入</div>
-      <div class="invites">
-        <button class="link" v-for="s in ['A','B']" :key="s" @click="copyInvite(s)">
-          <span class="who">{{ s }}</span>
-          <span class="url">{{ inviteUrl(s) }}</span>
-        </button>
+  <header class="topbar">
+    <div class="topbar-main">
+      <div class="brand">
+        <span class="brand-mark">BP</span>
+        <div>
+          <div class="room-code">{{ room.code }}</div>
+          <div class="room-sub">房间号 · 发给两位选手</div>
+        </div>
       </div>
+
+      <div class="seats">
+        <div class="seat" :class="{on: isOnline('A'), away: joined.A && !isOnline('A')}">
+          <span class="dot"></span>
+          <span>A 方</span>
+          <span class="seat-state">{{ seatText('A') }}</span>
+        </div>
+        <div class="seat" :class="{on: isOnline('B'), away: joined.B && !isOnline('B')}">
+          <span class="dot"></span>
+          <span>B 方</span>
+          <span class="seat-state">{{ seatText('B') }}</span>
+        </div>
+      </div>
+
+      <div class="clock" :class="{urgent: urgent}">{{ clockText }}</div>
     </div>
-    <div class="clock" :class="{urgent: urgent}">{{ clockText }}</div>
+
+    <div class="invites">
+      <button class="invite" v-for="s in ['A','B']" :key="s" @click="copyInvite(s)">
+        <span class="side">{{ s }}</span>
+        <span class="url">{{ inviteUrl(s) }}</span>
+        <span class="copy">复制</span>
+      </button>
+    </div>
   </header>
 
   <p class="status">{{ statusText }}</p>
@@ -28,7 +49,7 @@
   <section class="stage">
     <div class="side" v-for="s in ['A','B']" :key="s" :class="'side-' + s.toLowerCase()">
       <div class="side-head">
-        <span class="side-name">{{ s }}</span>
+        <span class="side-name">{{ s }} 方</span>
         <span class="side-count">{{ state.pick[s].length }} / 7</span>
       </div>
       <div class="row row-ban">
@@ -40,17 +61,17 @@
     </div>
   </section>
 
-  <section class="actions">
-    <button class="pill solid" :disabled="state.phase !== 'idle'" @click="control('start')">开始</button>
-    <button class="pill" :disabled="!canPause" @click="control(running ? 'pause' : 'resume')">{{ running ? '暂停' : '继续' }}</button>
-    <button class="pill" :disabled="!canAct" @click="control('skip')">跳过</button>
-    <button class="pill" :disabled="!canAct" @click="control('toDeploy')">布阵</button>
-    <button class="pill quiet" @click="control('reset')">重置</button>
+  <section class="toolbar">
+    <button class="btn solid" :disabled="state.phase !== 'idle'" @click="control('start')">开始</button>
+    <button class="btn" :disabled="!canPause" @click="control(running ? 'pause' : 'resume')">{{ running ? '暂停' : '继续' }}</button>
+    <button class="btn" :disabled="!canAct" @click="control('skip')">跳过</button>
+    <button class="btn" :disabled="!canAct" @click="control('toDeploy')">布阵</button>
+    <button class="btn" @click="control('reset')">重置</button>
   </section>
 
   <section class="boards" v-if="isDeploy">
     <div class="board-block" v-for="s in ['A','B']" :key="s + 'board'">
-      <div class="board-title">{{ s }}</div>
+      <div class="board-title">{{ s }} 方布阵</div>
       <div class="board">
         <div class="cell" v-for="i in 9" :key="s + 'c' + i">
           <pet-card :pet="at(state.deploy[s], i - 1)"></pet-card>

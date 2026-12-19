@@ -38,7 +38,13 @@
     function open() {
       if (closed) return;
       es = new EventSource(url);
-      es.onopen = () => { retry = 0; onStatus && onStatus(true); };
+      es.onopen = () => {
+        retry = 0;
+        onStatus && onStatus(true);
+        // 连接建立时立即拉一次，补上建连窗口内可能错过的席位变化
+        request('GET', '/api/room/' + code + '/state?token=' + encodeURIComponent(token))
+          .then(onSnapshot).catch(() => {});
+      };
       es.onmessage = e => {
         try { onSnapshot(JSON.parse(e.data)); } catch (err) { /* 忽略坏帧 */ }
       };
@@ -59,7 +65,7 @@
         const data = await request('GET', '/api/room/' + code + '/state?token=' + encodeURIComponent(token));
         onSnapshot(data);
       } catch (e) { /* 轮询失败静默 */ }
-    }, 3000);
+    }, 1500);
 
     return { close() { closed = true; clearInterval(poll); if (es) es.close(); } };
   }
