@@ -75,8 +75,18 @@ def parse_element(raw, race_map):
     }
 
 
+# 配置里被写成"备用N"、但游戏内实为正式职业的 ID（物理/魔法成对出现）
+JOB_NAME_FIX = {
+    '17': '赋能师', '18': '赋能师',
+    '19': '元素师', '20': '元素师',
+    '29': '超级英雄',  # 备用6 = 物理超级英雄；39 = 魔法超级英雄
+}
+
+
 def job_name(job_id, job_map):
     """职业 ID → 展示名，去掉物理/魔法前缀，过滤无意义备用项。"""
+    if job_id in JOB_NAME_FIX:
+        return JOB_NAME_FIX[job_id]
     name = re.sub(r'^(物理|魔法)', '', job_map.get(job_id, ''))
     if name in ('备用1', '备用2', '备用3', '备用4', '备用6', '备用7', '世界BOSS', '神职BOSS'):
         return ''
@@ -84,11 +94,15 @@ def job_name(job_id, job_map):
 
 
 def parse_job(raw, job_map):
-    """主职业：取末段有效职业 ID（神速/神攻/神平衡/神盾等基础职业）。"""
+    """主职业：取首段有效职业 ID。
+
+    索引 9 形如 "29-21"（超级英雄+神速）、"39,36-32"（超级英雄+召唤师+神攻），
+    格式为「主职业-基础职业」，首段才是官网展示的职业，末段是基础属性职业。
+    """
     text = str(raw or '')
     if not text:
         return ''
-    for job_id in reversed(re.findall(r'\d+', text)):
+    for job_id in re.findall(r'\d+', text):
         name = job_name(job_id, job_map)
         if name:
             return name
@@ -99,7 +113,7 @@ def parse_job(raw, job_map):
 SPECIAL_JOBS = {
     '26': '召唤师', '36': '召唤师',
     '28': '通灵师', '38': '通灵师',
-    '39': '超级英雄',
+    '29': '超级英雄', '39': '超级英雄',  # 物理/魔法超级英雄
 }
 
 

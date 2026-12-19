@@ -50,8 +50,8 @@ bp-system/
 | name / displayName | 原始名 / 去掉「[灵初]」前缀与「（旧）」后缀的显示名 |
 | era | 固定为 灵初 |
 | element / elementRaw / subElement | 主属性 / 原始属性串 / 副属性 |
-| job / jobRaw | 基础职业展示名（神速/神攻/神平衡/神盾 等）/ 原始职业 ID 串 |
-| specialJobs | 特殊职业数组（召唤师/通灵师/超级英雄，可多值），选择池按此筛选 |
+| job / jobRaw | 主职业展示名（取复合串首段，如超级英雄/神召唤师/神通灵师/赋能师/元素师/神速等）/ 原始职业 ID 串 |
+| specialJobs | 特殊职业数组（召唤师/通灵师/超级英雄，可多值），选择池按此筛选；超级英雄含物理(29)与魔法(39) |
 | position | 前排 / 后排 |
 | rarity | 稀有度（SS、SP 等，部分为空） |
 | roleText | 游戏内定位/技能解析 |

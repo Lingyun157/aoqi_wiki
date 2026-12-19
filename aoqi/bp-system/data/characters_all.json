@@ -8,7 +8,7 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神攻",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -139,8 +139,10 @@
     "element": "神水",
     "elementRaw": "22",
     "subElement": "",
-    "job": "神盾",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-24",
     "position": "前排",
     "rarity": "A",
@@ -223,7 +225,7 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神速",
+    "job": "赋能师",
     "specialJobs": [],
     "jobRaw": "17-21",
     "position": "后排",
@@ -307,7 +309,7 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神平衡",
+    "job": "神召唤师",
     "specialJobs": [
       "召唤师"
     ],
@@ -393,7 +395,7 @@
     "element": "神水",
     "elementRaw": "22",
     "subElement": "",
-    "job": "神平衡",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -439,7 +441,7 @@
     "element": "神水",
     "elementRaw": "22",
     "subElement": "",
-    "job": "神平衡",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -659,7 +661,7 @@
     "element": "神火",
     "elementRaw": "23",
     "subElement": "",
-    "job": "神平衡",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄"
     ],
@@ -702,8 +704,10 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神平衡",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-23",
     "position": "后排",
     "rarity": "S",
@@ -744,7 +748,7 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神平衡",
+    "job": "神召唤师",
     "specialJobs": [
       "召唤师"
     ],
@@ -1065,8 +1069,9 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神平衡",
+    "job": "超级英雄",
     "specialJobs": [
+      "超级英雄",
       "召唤师"
     ],
     "jobRaw": "29,26-23",
@@ -1282,7 +1287,7 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神攻",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -1325,7 +1330,7 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神攻",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -1412,7 +1417,7 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神速",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄"
     ],
@@ -1459,8 +1464,10 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神攻",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-22",
     "position": "后排",
     "rarity": "S",
@@ -1675,7 +1682,7 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神速",
+    "job": "赋能师",
     "specialJobs": [
       "召唤师"
     ],
@@ -1719,7 +1726,7 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神速",
+    "job": "赋能师",
     "specialJobs": [],
     "jobRaw": "17-21",
     "position": "后排",
@@ -1761,7 +1768,7 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神盾",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -1808,7 +1815,7 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神盾",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -1856,7 +1863,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神盾",
+    "job": "神召唤师",
     "specialJobs": [
       "召唤师"
     ],
@@ -1903,8 +1910,10 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神攻",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-22",
     "position": "后排",
     "rarity": "S",
@@ -1946,7 +1955,7 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神盾",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄"
     ],
@@ -2407,7 +2416,7 @@
       {
         "type": "天命技",
         "name": "灵初帝释天（旧）天命技",
-        "description": "1.免疫初级负面效果、控制技，受到的非直接伤害降为0；攻击与被攻击不会增加自身气势；攻击满气势的目标不会增加目标气势；大回合开始时自身恢复满气势（第1个大回合除外）；\n2.进入战斗时，获得[隐身]（持续1个大回合）；\n3.进入战斗时，获得[星冕之力（旧）]（可触发2次，第2个大回合开始后失效）；\n[星冕之力（旧）]：己阵完整回合结束后，吸收敌阵与自身同横排的1位精灵的300点[格挡之力]（优先选择站位靠前的精灵，数量不足时无法吸收），并转化为1层[星冕智慧]与[伤害提升·20%]与暴击率提升20%；第2个大回合开始时，移除转化获得的[星冕智慧]与[伤害提升]，并返还被吸收的[格挡之力]与[暴击之力]；\n[星冕智慧]：攻击后，每有1层[星冕智慧]就降低敌阵1点通灵之魂；\n[隐身]：无法被攻击（己阵没有其他存活精灵，或所有其他存活精灵都拥有[隐身]时，该效果失效）；\n[伤害提升]：灵初正面，造成的攻击伤害提升，上限150%；\n[连携]：在己阵精灵出手后，立刻出手1次（1个完整回合内全阵精灵最多合计获得4次[连携]）"
+        "description": "1.免疫初级负面效果、控制技，受到的非直接伤害降为0；攻击与被攻击不会增加自身气势；攻击满气势的目标不会增加目标气势；大回合开始时自身恢复满气势（第1个大回合除外）；\n2.进入战斗时，获得[隐身]（持续1个大回合）；\n3.进入战斗时，获得[星冕之力（旧）]（可触发2次，第2个大回合开始后失效）；\n[星冕之力（旧）]：己阵完整回合结束后，吸收敌阵与自身同横排的1位精灵的300点[格挡之力]（优先选择站位靠前的精灵，数量不足时无法吸收），并转化为1层[星冕智慧（旧）]与[伤害提升·20%]与暴击率提升20%；第2个大回合开始时，移除转化获得的[星冕智慧（旧）]与[伤害提升]，并返还被吸收的[格挡之力]与[暴击之力]；\n[星冕智慧（旧）]：攻击后，每有1层[星冕智慧（旧）]就降低敌阵1点通灵之魂；\n[隐身]：无法被攻击（己阵没有其他存活精灵，或所有其他存活精灵都拥有[隐身]时，该效果失效）；\n[伤害提升]：灵初正面，造成的攻击伤害提升，上限150%；\n[连携]：在己阵精灵出手后，立刻出手1次（1个完整回合内全阵精灵最多合计获得4次[连携]）"
       }
     ],
     "hasIcon": true,
@@ -2439,7 +2448,7 @@
       {
         "type": "超杀",
         "name": "天倾熔渊",
-        "description": "攻击1位精灵，造成200%攻击伤害；\n出手后，获得自身30%基础生命值上限的灵盾值、[集中·全体]（自身生命值低于生命值上限的50%时移除）、[力量试炼]（所有效果仅触发1次）"
+        "description": "攻击1位精灵，造成200%攻击伤害；\n出手后，获得自身30%基础生命值上限的灵盾值、[集中·全体]（自身生命值低于生命值上限的50%时移除）、[力量试炼（旧）]（所有效果仅触发1次）"
       },
       {
         "type": "天命技",
@@ -2459,7 +2468,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神攻",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -2503,7 +2512,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神攻",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -2547,7 +2556,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神攻",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄",
       "召唤师"
@@ -2591,8 +2600,10 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神攻",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-22",
     "position": "后排",
     "rarity": "SSS",
@@ -2719,8 +2730,10 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神平衡",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-23",
     "position": "后排",
     "rarity": "S",
@@ -2803,7 +2816,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神盾",
+    "job": "赋能师",
     "specialJobs": [],
     "jobRaw": "17-24",
     "position": "前排",
@@ -2975,7 +2988,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神盾",
+    "job": "神召唤师",
     "specialJobs": [
       "召唤师"
     ],
@@ -3014,7 +3027,7 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神速",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -3057,7 +3070,7 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神速",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -3142,8 +3155,10 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神速",
-    "specialJobs": [],
+    "job": "元素师",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "19,29-21",
     "position": "后排",
     "rarity": "SS",
@@ -3183,8 +3198,9 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神速",
+    "job": "超级英雄",
     "specialJobs": [
+      "超级英雄",
       "召唤师"
     ],
     "jobRaw": "29,26-21",
@@ -3227,8 +3243,10 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神速",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-21",
     "position": "后排",
     "rarity": "A",
@@ -3268,7 +3286,7 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神速",
+    "job": "赋能师",
     "specialJobs": [],
     "jobRaw": "18-31",
     "position": "后排",
@@ -3311,7 +3329,7 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神攻",
+    "job": "赋能师",
     "specialJobs": [],
     "jobRaw": "17-22",
     "position": "后排",
@@ -3555,7 +3573,7 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神速",
+    "job": "赋能师",
     "specialJobs": [],
     "jobRaw": "17-21",
     "position": "后排",
@@ -3629,8 +3647,9 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神平衡",
+    "job": "超级英雄",
     "specialJobs": [
+      "超级英雄",
       "召唤师"
     ],
     "jobRaw": "29,26-23",
@@ -3705,8 +3724,10 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神攻",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-22",
     "position": "后排",
     "rarity": "S",
@@ -3890,7 +3911,7 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神速",
+    "job": "赋能师",
     "specialJobs": [
       "召唤师"
     ],
@@ -4040,7 +4061,7 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神盾",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -4085,7 +4106,7 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神盾",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -4301,7 +4322,7 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神平衡",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄"
     ],
@@ -4346,8 +4367,9 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神速",
+    "job": "超级英雄",
     "specialJobs": [
+      "超级英雄",
       "召唤师"
     ],
     "jobRaw": "29,26-21",
@@ -4432,7 +4454,7 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神平衡",
+    "job": "元素师",
     "specialJobs": [
       "超级英雄"
     ],
@@ -4521,7 +4543,7 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神平衡",
+    "job": "赋能师",
     "specialJobs": [],
     "jobRaw": "17-23",
     "position": "后排",
@@ -4682,7 +4704,7 @@
     "element": "神火",
     "elementRaw": "23",
     "subElement": "",
-    "job": "神平衡",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄"
     ],
@@ -4721,7 +4743,7 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神平衡",
+    "job": "神召唤师",
     "specialJobs": [
       "召唤师"
     ],
@@ -4797,7 +4819,7 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神速",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄"
     ],
@@ -4910,7 +4932,7 @@
     "element": "神无极",
     "elementRaw": "27",
     "subElement": "",
-    "job": "神平衡",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -4957,7 +4979,7 @@
     "element": "神无极",
     "elementRaw": "27",
     "subElement": "",
-    "job": "神平衡",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -5004,7 +5026,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神速",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄"
     ],
@@ -5092,7 +5114,7 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神速",
+    "job": "神召唤师",
     "specialJobs": [
       "召唤师"
     ],
@@ -5222,8 +5244,10 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神平衡",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-23",
     "position": "后排",
     "rarity": "S",
@@ -5308,7 +5332,7 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神平衡",
+    "job": "赋能师",
     "specialJobs": [],
     "jobRaw": "18-33",
     "position": "后排",
@@ -5435,7 +5459,7 @@
     "element": "神火",
     "elementRaw": "23",
     "subElement": "",
-    "job": "神速",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -5477,7 +5501,7 @@
     "element": "神火",
     "elementRaw": "23",
     "subElement": "",
-    "job": "神速",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -5519,8 +5543,10 @@
     "element": "神火",
     "elementRaw": "23",
     "subElement": "",
-    "job": "神平衡",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-23",
     "position": "后排",
     "rarity": "S",
@@ -5646,8 +5672,9 @@
     "element": "神火",
     "elementRaw": "23",
     "subElement": "",
-    "job": "神速",
+    "job": "超级英雄",
     "specialJobs": [
+      "超级英雄",
       "召唤师"
     ],
     "jobRaw": "29,26-21",
@@ -5691,8 +5718,10 @@
     "element": "神火",
     "elementRaw": "23",
     "subElement": "",
-    "job": "神平衡",
-    "specialJobs": [],
+    "job": "元素师",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "19,29-23",
     "position": "后排",
     "rarity": "SS",
@@ -6034,7 +6063,7 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神速",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -6079,7 +6108,7 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神速",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -6211,7 +6240,7 @@
     "element": "神火",
     "elementRaw": "23",
     "subElement": "",
-    "job": "神速",
+    "job": "神召唤师",
     "specialJobs": [
       "召唤师"
     ],
@@ -6257,7 +6286,7 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神速",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄"
     ],
@@ -6303,8 +6332,10 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神速",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-21",
     "position": "后排",
     "rarity": "SSS",
@@ -6692,7 +6723,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神攻",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄"
     ],
@@ -6949,7 +6980,7 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神速",
+    "job": "神召唤师",
     "specialJobs": [
       "召唤师"
     ],
@@ -6995,7 +7026,7 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神速",
+    "job": "神召唤师",
     "specialJobs": [
       "召唤师"
     ],
@@ -7337,7 +7368,7 @@
     "element": "神无极",
     "elementRaw": "27",
     "subElement": "",
-    "job": "神平衡",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -7384,7 +7415,7 @@
     "element": "神无极",
     "elementRaw": "27",
     "subElement": "",
-    "job": "神平衡",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -7474,7 +7505,7 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神平衡",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄"
     ],
@@ -7606,7 +7637,7 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神速",
+    "job": "幻元师",
     "specialJobs": [],
     "jobRaw": "43-31",
     "position": "后排",
@@ -7650,7 +7681,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神盾",
+    "job": "元素师",
     "specialJobs": [],
     "jobRaw": "19-24",
     "position": "后排",
@@ -7693,7 +7724,7 @@
     "element": "神无极",
     "elementRaw": "27",
     "subElement": "",
-    "job": "神平衡",
+    "job": "元素师",
     "specialJobs": [],
     "jobRaw": "19-23",
     "position": "后排",
@@ -7913,7 +7944,7 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神攻",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -7952,8 +7983,10 @@
     "element": "神水",
     "elementRaw": "22",
     "subElement": "",
-    "job": "神盾",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-24",
     "position": "前排",
     "rarity": "A",
@@ -8026,7 +8059,7 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神速",
+    "job": "赋能师",
     "specialJobs": [],
     "jobRaw": "17-21",
     "position": "后排",
@@ -8100,7 +8133,7 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神平衡",
+    "job": "神召唤师",
     "specialJobs": [
       "召唤师"
     ],
@@ -8161,7 +8194,7 @@
       {
         "type": "天命技",
         "name": "灵初超能天命技（旧）",
-        "description": "1.拥有[灵初被动]；\n2.攻击逆属性克制的目标时，伤害不会减少；拥有暴击率提升10%；\n3.获得[幻梦成真]后，获得[超级蓄能]；"
+        "description": "1.拥有[灵初被动]；\n2.攻击逆属性克制的目标时，伤害不会减少；拥有暴击率提升10%；\n3.获得[幻梦成真]后，获得[超级蓄能（旧）]；"
       }
     ],
     "hasIcon": true,
@@ -8176,7 +8209,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神盾",
+    "job": "赋能师",
     "specialJobs": [],
     "jobRaw": "17-24",
     "position": "前排",
@@ -8287,7 +8320,7 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神速",
+    "job": "赋能师",
     "specialJobs": [],
     "jobRaw": "17-21",
     "position": "后排",
@@ -8415,7 +8448,7 @@
       {
         "type": "超杀",
         "name": "八阵断乾坤",
-        "description": "攻击1位精灵，造成200%攻击伤害；\n出手后，获得400点[格挡之力]与[八卦迷阵]（可触发3次）"
+        "description": "攻击1位精灵，造成200%攻击伤害；\n出手后，获得400点[格挡之力]与[八卦迷阵（旧）]（可触发3次）"
       },
       {
         "type": "天命技",
@@ -8509,7 +8542,7 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神盾",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄"
     ],
@@ -8585,7 +8618,7 @@
     "element": "神暗",
     "elementRaw": "24",
     "subElement": "",
-    "job": "神速",
+    "job": "赋能师",
     "specialJobs": [],
     "jobRaw": "18-31",
     "position": "后排",
@@ -8622,8 +8655,10 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神速",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-21",
     "position": "后排",
     "rarity": "S",
@@ -8666,7 +8701,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神平衡",
+    "job": "幻元师",
     "specialJobs": [
       "通灵师"
     ],
@@ -8710,7 +8745,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神平衡",
+    "job": "幻元师",
     "specialJobs": [
       "通灵师"
     ],
@@ -8754,7 +8789,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神平衡",
+    "job": "元素师",
     "specialJobs": [
       "召唤师"
     ],
@@ -8799,7 +8834,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神盾",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄"
     ],
@@ -8927,7 +8962,7 @@
     "element": "神灵",
     "elementRaw": "26",
     "subElement": "",
-    "job": "神速",
+    "job": "元素师",
     "specialJobs": [],
     "jobRaw": "20-31",
     "position": "后排",
@@ -8967,7 +9002,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神攻",
+    "job": "元素师",
     "specialJobs": [
       "超级英雄"
     ],
@@ -9096,7 +9131,7 @@
     "element": "神无极",
     "elementRaw": "27",
     "subElement": "",
-    "job": "神平衡",
+    "job": "神召唤师",
     "specialJobs": [
       "召唤师"
     ],
@@ -9277,7 +9312,7 @@
     "element": "神火",
     "elementRaw": "23",
     "subElement": "",
-    "job": "神速",
+    "job": "元素师",
     "specialJobs": [],
     "jobRaw": "19-21",
     "position": "后排",
@@ -9319,7 +9354,7 @@
     "element": "神火",
     "elementRaw": "23",
     "subElement": "",
-    "job": "神平衡",
+    "job": "幻元师",
     "specialJobs": [
       "通灵师"
     ],
@@ -9362,7 +9397,7 @@
     "element": "神火",
     "elementRaw": "23",
     "subElement": "",
-    "job": "神平衡",
+    "job": "幻元师",
     "specialJobs": [
       "通灵师"
     ],
@@ -9489,7 +9524,7 @@
     "element": "神无极",
     "elementRaw": "27",
     "subElement": "",
-    "job": "神攻",
+    "job": "天觉者",
     "specialJobs": [],
     "jobRaw": "40-22",
     "position": "后排",
@@ -9534,7 +9569,7 @@
     "element": "神无极",
     "elementRaw": "27",
     "subElement": "",
-    "job": "神攻",
+    "job": "天觉者",
     "specialJobs": [],
     "jobRaw": "40-22",
     "position": "后排",
@@ -9579,8 +9614,10 @@
     "element": "神火",
     "elementRaw": "23",
     "subElement": "",
-    "job": "神攻",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-22",
     "position": "后排",
     "rarity": "S",
@@ -9619,8 +9656,10 @@
     "element": "神火",
     "elementRaw": "23",
     "subElement": "",
-    "job": "神盾",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-24",
     "position": "前排",
     "rarity": "SSS",
@@ -9704,8 +9743,10 @@
     "element": "神草",
     "elementRaw": "21",
     "subElement": "",
-    "job": "神盾",
-    "specialJobs": [],
+    "job": "元素师",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "19,29-24",
     "position": "",
     "rarity": "SS",
@@ -9787,7 +9828,7 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神平衡",
+    "job": "幻元师",
     "specialJobs": [
       "通灵师"
     ],
@@ -9833,7 +9874,7 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神平衡",
+    "job": "幻元师",
     "specialJobs": [
       "通灵师"
     ],
@@ -9879,7 +9920,7 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神攻",
+    "job": "神召唤师",
     "specialJobs": [
       "召唤师"
     ],
@@ -9971,8 +10012,10 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神平衡",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-23",
     "position": "前排",
     "rarity": "A",
@@ -10053,7 +10096,7 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神速",
+    "job": "超级英雄",
     "specialJobs": [
       "超级英雄"
     ],
@@ -10092,7 +10135,7 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神速",
+    "job": "元素师",
     "specialJobs": [],
     "jobRaw": "20-31",
     "position": "后排",
@@ -10129,8 +10172,10 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神平衡",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-23",
     "position": "前排",
     "rarity": "SSS",
@@ -10170,7 +10215,7 @@
     "element": "神幻",
     "elementRaw": "28",
     "subElement": "",
-    "job": "神速",
+    "job": "元素师",
     "specialJobs": [],
     "jobRaw": "20-31",
     "position": "后排",
@@ -10301,7 +10346,7 @@
     "element": "神水",
     "elementRaw": "22",
     "subElement": "",
-    "job": "神盾",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -10331,7 +10376,7 @@
       {
         "type": "天命技",
         "name": "灵初钻石兰德斯天命技",
-        "description": "1.拥有[灵初被动]；\n2.拥有[坚固防御·200]；\n3.通灵时，令己阵生命值最低的1位精灵恢复自身50%基础生命值上限的生命值，令己阵与自身相邻的随机1位处于变身状态的存活精灵获得1次[连携]（上述所有效果每个大回合可触发3次）"
+        "description": "1.拥有[灵初被动]；\n2.拥有[坚固防御·100]；\n3.通灵时，令己阵生命值最低的1位精灵恢复自身50%基础生命值上限的生命值，令己阵与自身相邻的随机1位处于变身状态的存活精灵获得1次[连携]（上述所有效果每个大回合可触发3次）"
       }
     ],
     "hasIcon": true,
@@ -10346,7 +10391,7 @@
     "element": "神水",
     "elementRaw": "22",
     "subElement": "",
-    "job": "神盾",
+    "job": "神通灵师",
     "specialJobs": [
       "通灵师"
     ],
@@ -10376,7 +10421,7 @@
       {
         "type": "天命技",
         "name": "灵初黑金兰德斯天命技",
-        "description": "1.拥有[灵初被动]；\n2.拥有[坚固防御·300]；\n3.通灵时，令己阵生命值最低的1位精灵恢复自身50%基础生命值上限的生命值，令己阵与自身相邻的随机1位处于变身状态的存活精灵获得1次[连携]（上述所有效果每个大回合可触发3次）"
+        "description": "1.拥有[灵初被动]；\n2.拥有[坚固防御·200]；\n3.通灵时，令己阵生命值最低的1位精灵恢复自身50%基础生命值上限的生命值，令己阵与自身相邻的随机1位处于变身状态的存活精灵获得1次[连携]（上述所有效果每个大回合可触发3次）"
       }
     ],
     "hasIcon": true,
@@ -10433,8 +10478,10 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神盾",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-24",
     "position": "前排",
     "rarity": "SP",
@@ -10482,8 +10529,9 @@
     "element": "神水",
     "elementRaw": "22",
     "subElement": "",
-    "job": "神盾",
+    "job": "超级英雄",
     "specialJobs": [
+      "超级英雄",
       "召唤师"
     ],
     "jobRaw": "29,26-24",
@@ -10508,7 +10556,7 @@
       {
         "type": "超杀",
         "name": "永冬谕令",
-        "description": "攻击1位精灵，造成200%攻击伤害；\n出手后，令自身获得[受伤降低·60%]（持续6个敌阵完整回合；可触发3次），获得自身100%基础生命值上限的灵盾值（可触发3次）；若自身的契约精灵处于变身状态，则令其获得1次[回气储备]"
+        "description": "攻击1位精灵，造成200%攻击伤害；\n出手后，令自身获得[受伤降低·60%]（持续6个敌阵完整回合；可触发3次），获得自身100%基础生命值上限的灵盾值（可触发3次）；令自身的契约精灵获得1次[连携]并令自身变为无极神虾（持续3个敌阵完整回合，所有效果可触发1次）"
       },
       {
         "type": "天命技",
@@ -10534,7 +10582,7 @@
     "position": "前排",
     "rarity": "SP",
     "roleText": "超杀变身形态 龙魄强力毁伤",
-    "description": "为了寻找圣冕力量的线索，奥奇和死令来到百味茶馆，在那里结识了敖九。",
+    "description": "离阳烟雨绵长，国君执伞漫步于山河之间。神羽随风舒展，龙魄蕴藏于沉静之中。待破晓的曙光穿透云海，他将以龙神之力，守护这片安宁的国度。",
     "tags": [
       "毁灭伤害",
       "受伤降低",
@@ -10555,7 +10603,7 @@
       {
         "type": "超杀",
         "name": "龙神破晓",
-        "description": "攻击1位精灵，造成400%攻击伤害；\n出手后，获得自身150%基础生命值上限的灵盾值（可触发3次）；若自身有[龙尊权能]状态，则变身为爆破形态，获得1次[爆破转化]、4点[龙魄灵力]；\n\n爆破形态：攻击1位精灵，造成800%攻击伤害；\n出手后，获得1次[爆破转化]、4点[龙魄灵力]"
+        "description": "攻击1位精灵，造成400%攻击伤害；\n出手后，获得自身150%基础生命值上限的灵盾值（可触发3次）；若自身有[龙尊权能]状态，则变身为爆破形态，获得1次[爆破转化]、8点[龙魄灵力]；\n\n爆破形态：攻击1位精灵，造成800%攻击伤害；\n出手后，获得1次[爆破转化]、4点[龙魄灵力]"
       },
       {
         "type": "天命技",
@@ -10622,13 +10670,15 @@
     "element": "神水",
     "elementRaw": "22",
     "subElement": "",
-    "job": "神速",
-    "specialJobs": [],
+    "job": "元素师",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "19,29-21",
     "position": "后排",
     "rarity": "SS",
     "roleText": "神水英雄 辅助变身",
-    "description": "帝释天心怀山河，牵挂天下苍生。",
+    "description": "月辉洒落无垠荒漠，天骥踏过漫天飞雪。他挽起神圣之弓，以贯穿天穹的箭矢，追寻永不止息的征战荣光。",
     "tags": [
       "变身",
       "连携",
@@ -10644,12 +10694,97 @@
       {
         "type": "超杀",
         "name": "圣矢贯穹",
-        "description": "攻击1位精灵，造成200%伤害；\n出手后，获得1次[连携]与1次[回气储备]"
+        "description": "攻击1位精灵，造成200%伤害；\n出手后，获得1次[连携]与1次[回气储备]（上述所有效果无法被变身精灵使用）"
       },
       {
         "type": "天命技",
-        "name": "灵初王者帝释天天命技",
+        "name": "灵初王天天命技",
         "description": "1.拥有[灵初被动]；\n2.受到攻击前或出手后，若自身未处于变身状态，则变身为敌阵同横排最后1位精灵"
+      }
+    ],
+    "hasIcon": false,
+    "icon": null
+  },
+  {
+    "id": 7752,
+    "name": "[灵初]璨境引辰·星绛",
+    "displayName": "璨境引辰·星绛",
+    "era": "灵初",
+    "isOld": false,
+    "element": "神水",
+    "elementRaw": "22",
+    "subElement": "",
+    "job": "神速",
+    "specialJobs": [],
+    "jobRaw": "21",
+    "position": "后排",
+    "rarity": "SSS",
+    "roleText": "进场变身 超杀降魂",
+    "description": "当夜幕笼罩大地，她便唤醒沉睡的群星。银河随她起舞，星光循她的意志洒向人间，她将爱佑之心赠予每一个在黑夜里迷茫的人。",
+    "tags": [
+      "死亡复生",
+      "女性",
+      "降低通灵之魂",
+      "连携储备：提供连携储备",
+      "变身"
+    ],
+    "skills": [
+      {
+        "type": "普攻",
+        "name": "璇光·银河流舞",
+        "description": "攻击1位精灵，造成200%攻击伤害"
+      },
+      {
+        "type": "超杀",
+        "name": "绛夜·群星璀临",
+        "description": "攻击1位精灵，造成600%攻击伤害；\n出手后，降低敌阵4点通灵之魂，令己阵所有灵初星绛获得1次[连携储备]"
+      },
+      {
+        "type": "天命技",
+        "name": "灵初星绛天命技",
+        "description": "1.拥有[灵初被动]；\n2.拥有1次[死亡复生·40%]；\n3.大回合开始时，令己阵站位最后的精灵变身为灵初星绛（持续1次出手），令敌阵站位最前的精灵变身为小天（持续1次出手；目标可消耗264点[抵抗之力]令该效果无效）（令双方神运及以下的星绛的变身效果失效）"
+      }
+    ],
+    "hasIcon": false,
+    "icon": null
+  },
+  {
+    "id": 7758,
+    "name": "[灵初]凛霜誓刃·维多利亚",
+    "displayName": "凛霜誓刃·维多利亚",
+    "era": "灵初",
+    "isOld": false,
+    "element": "神水",
+    "elementRaw": "22",
+    "subElement": "",
+    "job": "神速",
+    "specialJobs": [],
+    "jobRaw": "21",
+    "position": "后排",
+    "rarity": "A",
+    "roleText": "王者帝释天女仆",
+    "description": "漫长冬夜里，她潜行于寒霜与暗影之间，以剑锋斩断每一道逼近的杀机。生死磨砺了她的冷酷，却从未动摇她的忠诚；只要誓言犹在，她便不会离开。",
+    "tags": [
+      "伤害提升",
+      "气势降低",
+      "女性",
+      "变身"
+    ],
+    "skills": [
+      {
+        "type": "普攻",
+        "name": "冰霜誓约",
+        "description": "攻击目标身后的1位精灵，造成200%攻击伤害"
+      },
+      {
+        "type": "超杀",
+        "name": "凛刃风暴",
+        "description": "攻击目标身后的1位精灵，造成600%伤害；\n出手后，令受击者降低气势100点（目标可消耗165点[抵抗之力]令该效果无效），令自身变身为受击者（持续1个大回合）"
+      },
+      {
+        "type": "天命技",
+        "name": "灵初维多利亚天命技",
+        "description": "1.拥有[灵初被动]；\n2.拥有[伤害提升·40%]；\n3.进入战斗时，若己阵使用了灵初王者帝释天，则令双方获得暴击率提升100%（持续1个大回合）、1次[连携储备]"
       }
     ],
     "hasIcon": false,
@@ -10664,8 +10799,10 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神攻",
-    "specialJobs": [],
+    "job": "超级英雄",
+    "specialJobs": [
+      "超级英雄"
+    ],
     "jobRaw": "29-22",
     "position": "后排",
     "rarity": "SSS",
@@ -10810,7 +10947,7 @@
       {
         "type": "超杀",
         "name": "是非断业",
-        "description": "出手前，令敌阵生命值上限最高1位存活精灵获得[断业标记]（下1次死亡后解除）；\n攻击1位精灵，造成200%攻击伤害；\n出手后，获得[龙威断业]（持续4个己阵完整回合）"
+        "description": "出手前，令敌阵生命值上限最高1位存活精灵获得[断业标记]（下1次死亡后解除）；\n攻击1位精灵，造成200%攻击伤害；\n出手后，获得[龙威断业（旧）]（持续4个己阵完整回合）"
       },
       {
         "type": "天命技",
@@ -10830,7 +10967,7 @@
     "element": "神光",
     "elementRaw": "25",
     "subElement": "",
-    "job": "神平衡",
+    "job": "元素师",
     "specialJobs": [
       "召唤师"
     ],
