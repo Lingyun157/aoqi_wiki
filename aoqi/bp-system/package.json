@@ -1,0 +1,9 @@
+{
+  "name": "aoqi-bp-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "奥奇 1v1 BP 房间服务（零依赖，Node 内置 http + SSE）",
+  "scripts": {
+    "start": "node server/hosted.js"
+  }
+}
