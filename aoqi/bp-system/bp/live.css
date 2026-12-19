@@ -26,7 +26,7 @@ body{
   font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;
   background:
     linear-gradient(160deg,rgba(10,18,42,.30) 0%,rgba(14,22,50,.26) 48%,rgba(8,16,38,.38) 100%),
-    url('../assets/live-bg.webp') center bottom / cover no-repeat fixed;
+    url('../assets/live-bg.webp') center bottom / 115% auto no-repeat fixed;
   background-attachment:fixed;
 }
 button,input{font-family:inherit;color:inherit}
@@ -97,7 +97,7 @@ body::after{
 .arena-step{font-size:10px;color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.08em}
 
 /* 双方阵营板 */
-.boards{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
+.boards{margin-top:auto;margin-bottom:auto;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
 .camp{
   position:relative;border-radius:var(--r-xl);padding:20px 26px 24px;
   transition:box-shadow .35s var(--ease),border-color .35s var(--ease),background .35s var(--ease);
