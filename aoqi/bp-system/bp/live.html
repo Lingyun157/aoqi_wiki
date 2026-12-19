@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP · 直播</title>
-<link rel="stylesheet" href="live.css">
+<link rel="stylesheet" href="live.css?v=2">
 </head>
 <body>
 <div id="app" v-cloak class="live">
@@ -49,7 +49,7 @@
         <div class="ban-label"><span>禁用</span><span>{{ state.ban.A.length }} / 5</span></div>
         <div class="ban-box">
           <div class="ban-cell" v-for="i in 5" :key="'ba' + i" :class="{filled: at(state.ban.A, i - 1)}">
-            <img v-if="at(state.ban.A, i - 1)" :src="portrait(at(state.ban.A, i - 1))">
+            <img v-if="at(state.ban.A, i - 1)" :src="icon(at(state.ban.A, i - 1))">
           </div>
         </div>
         <div class="deploy-strip" v-if="isDeploy">
@@ -82,7 +82,7 @@
         <div class="ban-label"><span>禁用</span><span>{{ state.ban.B.length }} / 5</span></div>
         <div class="ban-box">
           <div class="ban-cell" v-for="i in 5" :key="'bb' + i" :class="{filled: at(state.ban.B, i - 1)}">
-            <img v-if="at(state.ban.B, i - 1)" :src="portrait(at(state.ban.B, i - 1))">
+            <img v-if="at(state.ban.B, i - 1)" :src="icon(at(state.ban.B, i - 1))">
           </div>
         </div>
         <div class="deploy-strip" v-if="isDeploy">
@@ -109,8 +109,8 @@
 
 <script src="vendor/vue.global.prod.js"></script>
 <script src="../data/pool.js?v=b031be46"></script>
-<script src="rules.js"></script>
-<script src="common.js"></script>
-<script src="live.js"></script>
+<script src="rules.js?v=2"></script>
+<script src="common.js?v=2"></script>
+<script src="live.js?v=2"></script>
 </body>
 </html>
