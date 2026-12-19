@@ -157,7 +157,7 @@ input{outline:none;border:0;background:none}
 .pet.locked{opacity:.24;pointer-events:none;filter:grayscale(1)}
 
 /* ---------- 导播端三栏：左阵营 / 中选择池 / 右阵营 ---------- */
-.stage-director{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);gap:18px;align-items:start}
+.stage-director{grid-template-columns:minmax(200px,0.75fr) minmax(0,3fr) minmax(200px,0.75fr);gap:18px;align-items:start}
 .camp{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);
   box-shadow:var(--sh-1);padding:22px 20px 24px;
@@ -204,17 +204,17 @@ input{outline:none;border:0;background:none}
 .slot-mark{width:18px;height:3px;flex:none;border-radius:2px;background:var(--line-2);transition:background .3s var(--ease)}
 .slot-row.hot .slot-mark{background:var(--accent)}
 
-/* 中间选择池：大卡片 2 列 */
+/* 中间选择池：大卡片自适应铺满 */
 .pool-center{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);
-  box-shadow:var(--sh-1);padding:22px 20px 24px;
+  box-shadow:var(--sh-1);padding:22px 24px 24px;
 }
 .pool-center-head{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .pool-center-head span:first-child{font-size:17px;font-weight:600;letter-spacing:.02em}
 .pool-center-count{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .pool-center-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
-  max-height:560px;overflow-y:auto;margin-top:18px;padding:2px 6px 8px 0;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px;
+  max-height:600px;overflow-y:auto;margin-top:18px;padding:2px 6px 8px 0;
 }
 .pool-card{
   border-radius:16px;background:var(--surface-2);border:1px solid var(--line);
@@ -349,7 +349,7 @@ input{outline:none;border:0;background:none}
   .clock{font-size:38px}
   .room-code{font-size:26px}
   .stage,.boards{grid-template-columns:1fr;gap:16px}
-  .stage-director{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);gap:12px}
+  .stage-director{grid-template-columns:minmax(160px,0.8fr) minmax(0,2.6fr) minmax(160px,0.8fr);gap:12px}
   .camp,.pool-center{padding:18px 14px 20px}
   .ban-box{gap:5px;padding:7px}
   .slot-row{height:58px;gap:8px;padding:6px 10px 6px 6px}
