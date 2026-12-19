@@ -1,0 +1,107 @@
+/* 奥奇 1v1 BP · 直播端（只读展示） */
+(function () {
+  'use strict';
+
+  const { createApp, ref, computed, onMounted } = Vue;
+  const BP = window.BP;
+  const R = BP.R;
+  const STORE = 'aoqi_bp_live';
+
+  createApp({
+    setup() {
+      const state = ref(R.initialState());
+      const connected = ref(false);
+      const roomInput = ref('');
+      const gateMsg = ref('');
+      const clockSec = ref(0);
+      const clock = BP.makeClock();
+      let link = null;
+
+      const running = computed(() => !!state.value.timer && state.value.timer.running);
+      const urgent = computed(() => running.value && clockSec.value <= 20);
+      const clockText = computed(() => BP.fmtClock(clockSec.value));
+      const turn = computed(() => R.currentTurn(state.value));
+      const isDeploy = computed(() => state.value.phase === 'deploy' || state.value.phase === 'done');
+      const phaseLabel = computed(() => {
+        const p = state.value.phase;
+        if (p === 'idle') return '准备阶段';
+        if (p === 'ban') return '禁用阶段';
+        if (p === 'pick') return '选择阶段';
+        if (p === 'deploy') return '布阵阶段';
+        if (p === 'done') return 'BP 结束';
+        return String(p).toUpperCase();
+      });
+      const acting = computed(() => {
+        const p = state.value.phase;
+        if (p !== 'ban' && p !== 'pick') return '';
+        const t = turn.value;
+        return t ? t.side : '';
+      });
+      const stepText = computed(() => {
+        const p = state.value.phase;
+        if (p === 'idle' || p === 'done') return '';
+        if (p === 'deploy') return '布阵 · 120s';
+        return (state.value.step + 1) + ' / 24';
+      });
+
+      function at(arr, i) {
+        const id = arr[i];
+        return id != null ? BP.CHAR[id] : null;
+      }
+      function icon(c) { return c && c.icon ? '../assets/icons/' + c.icon : ''; }
+      function isHot(side, index) {
+        const t = turn.value;
+        return !!t && t.side === side && t.action === 'pick' && index === state.value.pick[side].length;
+      }
+      function apply(data) {
+        if (!data || !data.state) return;
+        state.value = data.state;
+        clock.sync(data.room && data.room.serverTime);
+        clockSec.value = clock.remaining(data.state);
+      }
+
+      function subscribe(code, token) {
+        if (link) link.close();
+        link = BP.connect(code, token, apply, null);
+        sessionStorage.setItem(STORE, JSON.stringify({ code, token }));
+        connected.value = true;
+        gateMsg.value = '';
+      }
+
+      async function enter() {
+        const code = String(roomInput.value || '').trim();
+        if (!code) return;
+        gateMsg.value = '连接中…';
+        try {
+          // 直播端用房间号 + 公开只读令牌接入；服务端为每个房间提供 viewerToken
+          const res = await fetch('/api/viewer?room=' + encodeURIComponent(code));
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || '连接失败');
+          subscribe(code, data.token);
+        } catch (e) {
+          gateMsg.value = e.message || '连接失败';
+        }
+      }
+
+      onMounted(() => {
+        const params = new URLSearchParams(location.search);
+        let saved = null;
+        try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (e) { saved = null; }
+        const code = params.get('room') || (saved && saved.code);
+        const token = params.get('v') || (saved && saved.token);
+        if (code) {
+          roomInput.value = code;
+          if (token) subscribe(code, token);
+          else enter(); // 只有房间号：自动换取只读令牌进入
+        }
+        setInterval(() => { clockSec.value = clock.remaining(state.value); }, 250);
+      });
+
+      return {
+        state, connected, roomInput, gateMsg, turn, isDeploy,
+        running, urgent, clockText, phaseLabel, acting, stepText,
+        at, icon, isHot, enter
+      };
+    }
+  }).mount('#app');
+})();

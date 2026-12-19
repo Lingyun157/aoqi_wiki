@@ -26,14 +26,17 @@ async function call(port, method, urlPath, body) {
   let passed = 0;
   const ok = name => { passed++; console.log('  ✓ ' + name); };
 
-  // 统一端口：/ 导播、/p 选手
+  // 统一端口：/ 导播、/p 选手、/live 直播端
   const d = await fetch(base + '/');
   assert.strictEqual(d.status, 200);
   assert.ok((await d.text()).includes('director.js'));
   const p = await fetch(base + '/p');
   assert.strictEqual(p.status, 200);
   assert.ok((await p.text()).includes('player.js'));
-  ok('单端口同时提供导播端与选手端');
+  const lv = await fetch(base + '/live');
+  assert.strictEqual(lv.status, 200);
+  assert.ok((await lv.text()).includes('live.js'));
+  ok('单端口同时提供导播端、选手端与直播端');
 
   // 建房
   const created = await call(port, 'POST', '/api/room');
@@ -80,6 +83,13 @@ async function call(port, method, urlPath, body) {
   const act = await call(port, 'POST', '/api/room/' + code + '/action', { token: newAToken, type: 'ban', id: 6481 });
   assert.strictEqual(act.status, 200);
   ok('接管席位后操作生效');
+
+  // 直播端：凭房间号换只读令牌并可读快照
+  const v = await call(port, 'GET', '/api/viewer?room=' + code);
+  assert.strictEqual(v.status, 200);
+  const vState = await call(port, 'GET', '/api/room/' + code + '/state?token=' + v.json.token);
+  assert.strictEqual(vState.json.role, 'viewer');
+  ok('直播端凭房间号只读接入');
 
   // info 暴露公网地址字段（即使隧道未启动也返回空串）
   const info = await call(port, 'GET', '/api/info');

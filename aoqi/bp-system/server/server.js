@@ -60,6 +60,8 @@ function createRoom() {
     code,
     state: R.initialState(),
     directorToken: newToken(),
+    // 直播端只读令牌：凭它可订阅房间快照，但无法执行任何操作
+    viewerToken: newToken(),
     // 席位在建房时就生成邀请码，导播可立即把两条链接发给两位选手
     seats: {
       A: { key: newKey(), token: null, lastSeen: 0 },
@@ -96,6 +98,7 @@ function tunnelUrl() {
 function roleOf(room, token) {
   if (!token) return null;
   if (token === room.directorToken) return { role: 'director' };
+  if (token === room.viewerToken) return { role: 'viewer' };
   for (const side of ['A', 'B']) {
     const seat = room.seats[side];
     if (seat.token && seat.token === token) {
@@ -261,11 +264,20 @@ async function handleApi(req, res, url) {
     });
   }
 
+  // 直播端凭房间号换取只读令牌（只读，不影响房间安全）
+  if (parts[1] === 'viewer' && req.method === 'GET') {
+    const code = String(url.searchParams.get('room') || '').trim();
+    const room = rooms.get(code);
+    if (!room) return sendJSON(res, 404, { error: '房间号不存在或已过期' });
+    return sendJSON(res, 200, { code: room.code, token: room.viewerToken });
+  }
+
   if (parts[1] === 'room' && parts.length === 2 && req.method === 'POST') {
     const room = createRoom();
     return sendJSON(res, 200, {
       code: room.code,
       token: room.directorToken,
+      viewerToken: room.viewerToken,
       keys: { A: room.seats.A.key, B: room.seats.B.key },
       ...snapshot(room)
     });
@@ -324,7 +336,9 @@ async function handleApi(req, res, url) {
   if (!who) return sendJSON(res, 401, { error: '身份无效，请重新进入房间' });
 
   if (action === 'state' && req.method === 'GET') {
-    const extra = who.role === 'director' ? { keys: { A: room.seats.A.key, B: room.seats.B.key } } : {};
+    const extra = who.role === 'director'
+      ? { keys: { A: room.seats.A.key, B: room.seats.B.key }, viewerToken: room.viewerToken }
+      : {};
     return sendJSON(res, 200, { role: who.role, side: who.side || null, ...extra, ...snapshot(room) });
   }
 
@@ -391,11 +405,19 @@ function createServer(kind) {
         res.writeHead(302, { Location: '/bp/player.html' + url.search });
         return res.end();
       }
+      if (['/live', '/l', '/live.html'].includes(url.pathname)) {
+        res.writeHead(302, { Location: '/bp/live.html' + url.search });
+        return res.end();
+      }
       if (['/', '/index.html', '/d', '/director'].includes(url.pathname)) {
         res.writeHead(302, { Location: '/bp/director.html' + url.search });
         return res.end();
       }
     } else {
+      if (url.pathname === '/live' || url.pathname === '/l' || url.pathname === '/live.html') {
+        res.writeHead(302, { Location: '/bp/live.html' + url.search });
+        return res.end();
+      }
       if (url.pathname === '/' || url.pathname === '/index.html') {
         // 跳到真实页面路径，保证页面内的相对资源（样式、脚本、图标）能正确解析
         res.writeHead(302, { Location: '/bp/' + (kind === 'director' ? 'director.html' : 'player.html') + url.search });
@@ -415,6 +437,7 @@ if (require.main === module) {
       console.log('奥奇 1v1 BP 房间服务已启动');
       console.log('  导播端  http://127.0.0.1:' + DIRECTOR_PORT + '/');
       console.log('  选手端  http://127.0.0.1:' + PLAYER_PORT + '/');
+      console.log('  直播端  http://127.0.0.1:' + DIRECTOR_PORT + '/live（导播端内可复制链接）');
       if (lan.primary) {
         console.log('  局域网  导播 http://' + lan.primary + ':' + DIRECTOR_PORT + '/   选手 http://' + lan.primary + ':' + PLAYER_PORT + '/');
       }

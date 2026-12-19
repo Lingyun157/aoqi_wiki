@@ -218,6 +218,29 @@ function openStream(port, urlPath) {
   playerStream.close();
   liveStream.close();
 
+  // 19. 直播端：凭房间号换只读令牌，可读快照但不可写
+  const lr = await call(dPort, 'POST', '/api/room');
+  const v = await call(dPort, 'GET', '/api/viewer?room=' + lr.json.code);
+  assert.strictEqual(v.status, 200);
+  assert.strictEqual(v.json.token, lr.json.viewerToken);
+  ok('直播端凭房间号换取只读令牌');
+
+  const vState = await call(dPort, 'GET', '/api/room/' + lr.json.code + '/state?token=' + v.json.token);
+  assert.strictEqual(vState.status, 200);
+  assert.strictEqual(vState.json.role, 'viewer');
+  assert.ok(vState.json.state);
+  ok('直播端可读取房间快照');
+
+  const vControl = await call(dPort, 'POST', '/api/room/' + lr.json.code + '/control', { token: v.json.token, cmd: 'start' });
+  assert.strictEqual(vControl.status, 403);
+  const vAction = await call(dPort, 'POST', '/api/room/' + lr.json.code + '/action', { token: v.json.token, type: 'ban', id: 6481 });
+  assert.strictEqual(vAction.status, 403);
+  ok('直播端无法执行导播/选手操作（只读）');
+
+  const badViewer = await call(dPort, 'GET', '/api/viewer?room=0000');
+  assert.strictEqual(badViewer.status, 404);
+  ok('无效房间号无法换取直播令牌');
+
   stream.close();
   director.close();
   player.close();

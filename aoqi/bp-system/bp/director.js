@@ -13,6 +13,7 @@
       const room = ref({ code: '', joined: { A: false, B: false } });
       const keys = ref({ A: '', B: '' });
       const token = ref('');
+      const viewerToken = ref('');
       const host = ref({ primaryIp: '', lanIps: [], playerPort: 8766, publicUrl: '' });
       const clockSec = ref(0);
       const toast = ref('');
@@ -108,6 +109,7 @@
         if (!data || !data.state) return;
         state.value = data.state;
         room.value = data.room;
+        if (data.viewerToken) viewerToken.value = data.viewerToken;
         clock.sync(data.room && data.room.serverTime);
         clockSec.value = clock.remaining(data.state);
       }
@@ -125,6 +127,28 @@
       }
       function inviteUrl(side) {
         return playerBase() + '?room=' + room.value.code + '&side=' + side;
+      }
+
+      function liveBase() {
+        const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        // 公网/局域网：与导播同源；本机：用导播端口
+        if (!local) return location.origin + '/live';
+        return location.protocol + '//' + location.hostname + ':' + location.port + '/live';
+      }
+      function liveUrl() {
+        return liveBase() + '?room=' + room.value.code;
+      }
+      async function copyLive() {
+        const url = liveUrl();
+        try {
+          await navigator.clipboard.writeText(url);
+          say('直播端链接已复制');
+        } catch (e) {
+          say(url);
+        }
+      }
+      function openLive() {
+        window.open(liveUrl(), '_blank');
       }
 
       async function copyInvite(side) {
@@ -201,7 +225,8 @@
         state, room, keys, clockSec, toast, joined, turn, poolList, used,
         running, canAct, canPause, isDeploy, urgent, clockText, statusText, feed,
         phaseLabel, acting, stepText,
-        at, icon, isHot, control, inviteUrl, playerBase, copyInvite, seatText, isOnline
+        at, icon, isHot, control, inviteUrl, playerBase, copyInvite, seatText, isOnline,
+        liveUrl, copyLive, openLive
       };
     }
   }).component('pet-card', BP.petCard).mount('#app');
