@@ -29,7 +29,7 @@
       const clockText = computed(() => BP.fmtClock(clockSec.value));
       const turn = computed(() => R.currentTurn(state.value));
       // 导播端中间选择池：只读展示全部精灵，标记已用与当前待选位
-      const poolList = computed(() => BP.POOL);
+      const poolList = computed(() => [...BP.POOL].reverse());
       const used = computed(() => R.usedIds(state.value));
       function icon(c) { return c && c.icon ? '../assets/icons/' + c.icon : ''; }
       function isHot(side, index) {

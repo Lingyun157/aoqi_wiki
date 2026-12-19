@@ -58,7 +58,7 @@
           (!q || c.displayName.toLowerCase().includes(q) || String(c.element || '').toLowerCase().includes(q)) &&
           (!el || c.element === el) &&
           (!sp || BP.hasSpecial(c, sp))
-        );
+        ).reverse();
       });
       const bench = computed(() => state.value.pick[side.value].filter(id => !state.value.deploy[side.value].includes(id)));
 
