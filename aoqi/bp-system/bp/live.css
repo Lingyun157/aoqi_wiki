@@ -20,7 +20,7 @@
 [v-cloak]{display:none}
 html,body{height:100%}
 body{
-  margin:0;color:var(--ink);
+  margin:0;color:var(--ink);user-select:none;-webkit-user-select:none;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
   font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;
   background:
@@ -34,20 +34,27 @@ body{
 button,input{font-family:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 
-/* 动态光晕：彩色光斑缓慢漂移 */
+/* 全局流动光：贯穿整个视口的连续光流，玻璃面板透出后方流动的光 */
 body::before{
-  content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
+  content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
   background:
-    radial-gradient(620px 520px at 24% 32%,rgba(var(--a-rgb),.18),transparent 62%),
-    radial-gradient(620px 520px at 76% 68%,rgba(var(--b-rgb),.16),transparent 62%),
-    radial-gradient(540px 500px at 62% 18%,rgba(138,120,224,.14),transparent 62%);
-  animation:drift 22s ease-in-out infinite alternate;
+    radial-gradient(38% 34% at 16% 24%, rgba(var(--a-rgb),.22), transparent 66%),
+    radial-gradient(36% 32% at 84% 30%, rgba(var(--b-rgb),.19), transparent 66%),
+    radial-gradient(40% 36% at 72% 80%, rgba(138,120,224,.17), transparent 66%),
+    radial-gradient(34% 30% at 24% 76%, rgba(96,196,190,.15), transparent 66%);
+  animation:drift 34s cubic-bezier(.45,.05,.55,.95) infinite alternate;
+}
+body::after{
+  content:"";position:fixed;top:-30%;bottom:-30%;left:-60%;width:55%;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 0%,rgba(var(--a-rgb),.10) 24%,rgba(255,255,255,.6) 50%,rgba(138,120,224,.12) 76%,transparent 100%);
+  filter:blur(34px);
+  animation:sweep 17s linear infinite;
 }
 
 .live{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
 .live-inner{width:100%;max-width:1500px;display:flex;flex-direction:column;gap:18px}
 
-/* 玻璃面板通用质感 + 斜向流光扫过 */
+/* 玻璃面板通用质感（局部扫光已移除，改用全局流动光） */
 .arena,.camp{
   position:relative;background:var(--glass);
   border:1px solid var(--glass-line);
@@ -55,12 +62,6 @@ body::before{
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
   overflow:hidden;
 }
-.arena::after,.camp::after{
-  content:"";position:absolute;top:0;left:0;width:50%;height:100%;pointer-events:none;z-index:2;
-  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.36) 48%,rgba(255,255,255,.5) 50%,rgba(255,255,255,.36) 52%,transparent 100%);
-  transform:translateX(-120%);animation:sheen 9s ease-in-out infinite;
-}
-.camp.side-b::after{animation-delay:-4.5s}
 
 /* 对阵头：A 蓝 · 阶段计时 · B 红 */
 .arena{
@@ -189,23 +190,23 @@ body::before{
 }
 .gate-btn:hover{transform:translateY(-2px);box-shadow:0 1px 1px rgba(255,255,255,.5) inset,0 12px 30px rgba(var(--a-rgb),.42)}
 
-/* ---------- 关键帧：流光 / 光晕漂移 / 发光脉动 ---------- */
-@keyframes sheen{
-  0%,62%{transform:translateX(-120%)}
-  100%{transform:translateX(240%)}
+/* ---------- 关键帧：全局光流 / 光斑漂移 / 柔和脉动 ---------- */
+@keyframes sweep{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(300%)}
 }
 @keyframes drift{
-  0%{transform:translate3d(0,0,0) scale(1)}
-  50%{transform:translate3d(3%,-2%,0) scale(1.08)}
-  100%{transform:translate3d(-2%,3%,0) scale(1.04)}
+  0%{transform:translate3d(-3%,2%,0) scale(1.04) rotate(0deg)}
+  50%{transform:translate3d(4%,-3%,0) scale(1.14) rotate(4deg)}
+  100%{transform:translate3d(-2%,4%,0) scale(1.06) rotate(-3deg)}
 }
 @keyframes pulseA{
-  0%,100%{box-shadow:0 0 0 2px var(--a),0 0 0 5px rgba(var(--a-rgb),.14),0 12px 26px rgba(var(--a-rgb),.24)}
-  50%{box-shadow:0 0 0 2px var(--a),0 0 0 9px rgba(var(--a-rgb),.22),0 14px 34px rgba(var(--a-rgb),.38)}
+  0%,100%{box-shadow:0 0 0 2px var(--a),0 0 0 6px rgba(var(--a-rgb),.12),0 12px 26px rgba(var(--a-rgb),.22)}
+  50%{box-shadow:0 0 0 2px var(--a),0 0 0 8px rgba(var(--a-rgb),.17),0 14px 32px rgba(var(--a-rgb),.32)}
 }
 @keyframes pulseB{
-  0%,100%{box-shadow:0 0 0 2px var(--b),0 0 0 5px rgba(var(--b-rgb),.13),0 12px 26px rgba(var(--b-rgb),.22)}
-  50%{box-shadow:0 0 0 2px var(--b),0 0 0 9px rgba(var(--b-rgb),.21),0 14px 34px rgba(var(--b-rgb),.36)}
+  0%,100%{box-shadow:0 0 0 2px var(--b),0 0 0 6px rgba(var(--b-rgb),.11),0 12px 26px rgba(var(--b-rgb),.20)}
+  50%{box-shadow:0 0 0 2px var(--b),0 0 0 8px rgba(var(--b-rgb),.16),0 14px 32px rgba(var(--b-rgb),.30)}
 }
 
 @media(max-width:900px){
