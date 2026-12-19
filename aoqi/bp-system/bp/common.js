@@ -71,10 +71,15 @@
   }
 
   /* ---------- 展示辅助 ---------- */
-  // 精灵副标题：属性 · 职业（同行显示，保持简洁）
+  // 精灵副标题：属性 · 职业（同行显示）。特殊职业优先于基础职业。
+  const SPECIAL_TABS = ['召唤师', '通灵师', '超级英雄'];
   function meta(pet) {
     if (!pet) return '';
-    return [pet.element, pet.job].filter(Boolean).join(' · ');
+    const sp = (pet.specialJobs || []).filter(Boolean).join('·');
+    return [pet.element, sp || pet.job].filter(Boolean).join(' · ');
+  }
+  function hasSpecial(pet, tab) {
+    return !!(pet && pet.specialJobs && pet.specialJobs.includes(tab));
   }
 
   function fmtClock(sec) {
@@ -120,6 +125,6 @@
   window.BP = {
     R, POOL, CHAR,
     createRoom, joinRoom, joinByRoom, roomInfo, sendControl, sendAction, sendDeploy, connect,
-    fmtClock, makeClock, meta, petCard
+    fmtClock, makeClock, meta, hasSpecial, SPECIAL_TABS, petCard
   };
 })();

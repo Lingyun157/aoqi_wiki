@@ -75,24 +75,42 @@ def parse_element(raw, race_map):
     }
 
 
-def parse_job(raw, job_map):
-    """从字典索引 9 解析职业，取末段有效职业 ID。
+def job_name(job_id, job_map):
+    """职业 ID → 展示名，去掉物理/魔法前缀，过滤无意义备用项。"""
+    name = re.sub(r'^(物理|魔法)', '', job_map.get(job_id, ''))
+    if name in ('备用1', '备用2', '备用3', '备用4', '备用6', '备用7', '世界BOSS', '神职BOSS'):
+        return ''
+    return name
 
-    索引 9 形如 "22"（物理神攻）、"29-24"（物理神盾的复合形态）、
-    "43,38-33"（多段复合，主职业取末段 33=魔法神平衡）。
-    展示名去掉"物理/魔法"前缀，保留神速/神攻/神平衡/神盾/神英雄/
-    神召唤师/神巨人/神通灵师/超级英雄/天觉者/幻元师等。
-    """
+
+def parse_job(raw, job_map):
+    """主职业：取末段有效职业 ID（神速/神攻/神平衡/神盾等基础职业）。"""
     text = str(raw or '')
     if not text:
         return ''
-    ids = re.findall(r'\d+', text)
-    for job_id in reversed(ids):
-        name = job_map.get(job_id, '')
-        name = re.sub(r'^(物理|魔法)', '', name)
-        if name and name not in ('备用1', '备用2', '备用3', '备用4', '备用6', '备用7', '世界BOSS', '神职BOSS'):
+    for job_id in reversed(re.findall(r'\d+', text)):
+        name = job_name(job_id, job_map)
+        if name:
             return name
     return ''
+
+
+# 特殊职业：索引 9 的前缀段，BP 中单独作为筛选 Tab
+SPECIAL_JOBS = {
+    '26': '召唤师', '36': '召唤师',
+    '28': '通灵师', '38': '通灵师',
+    '39': '超级英雄',
+}
+
+
+def parse_special_jobs(raw):
+    """从职业组合中提取特殊职业（可多段，如 39,36-32 同时是超级英雄+召唤师）。"""
+    result = []
+    for job_id in re.findall(r'\d+', str(raw or '')):
+        name = SPECIAL_JOBS.get(job_id)
+        if name and name not in result:
+            result.append(name)
+    return result
 
 
 def find_icon(race_id):
@@ -136,7 +154,9 @@ def main():
 
         element = parse_element(v[8] if len(v) > 8 else '', race_map)
         # 索引 9 是职业 ID（含复合形态），不是副属性；副属性沿用空值，另存 job 字段
-        job = parse_job(v[9] if len(v) > 9 else '', job_map)
+        job_raw = v[9] if len(v) > 9 else ''
+        job = parse_job(job_raw, job_map)
+        special_jobs = parse_special_jobs(job_raw)
         sub_element = {'raw': '', 'main': '', 'all': []}
 
         def sid(idx):
@@ -166,7 +186,8 @@ def main():
             'elementRaw': element['raw'],
             'subElement': sub_element['main'] if sub_element['main'] != '未知' else '',
             'job': job,
-            'jobRaw': str(v[9]) if len(v) > 9 and v[9] else '',
+            'specialJobs': special_jobs,
+            'jobRaw': str(job_raw) if job_raw else '',
             'position': str(v[39]) if len(v) > 39 and v[39] else '',
             'rarity': str(v[53]) if len(v) > 53 and v[53] else '',
             'roleText': clean_text(v[38] if len(v) > 38 else ''),

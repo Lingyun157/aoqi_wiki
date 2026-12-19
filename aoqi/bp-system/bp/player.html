@@ -72,6 +72,10 @@
           <button class="chip" :class="{on: !element}" @click="element = ''">全部</button>
           <button class="chip" v-for="e in elements" :key="e" :class="{on: element === e}" @click="element = e">{{ e }}</button>
         </div>
+        <div class="filters job-tabs">
+          <button class="chip job" :class="{on: !specialTab}" @click="specialTab = ''">全职业</button>
+          <button class="chip job" v-for="t in specialTabs" :key="t" :class="{on: specialTab === t}" @click="specialTab = t">{{ t }}</button>
+        </div>
       </div>
       <div class="pool-grid">
         <pet-card v-for="c in filtered" :key="c.id" :pet="c"
@@ -113,7 +117,7 @@
 </div>
 
 <script src="vendor/vue.global.prod.js"></script>
-<script src="../data/pool.js?v=fc770498"></script>
+<script src="../data/pool.js?v=e0d58781"></script>
 <script src="rules.js"></script>
 <script src="common.js"></script>
 <script src="player.js"></script>

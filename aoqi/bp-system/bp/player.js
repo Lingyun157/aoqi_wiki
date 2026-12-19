@@ -18,6 +18,7 @@
       const code = ref('');
       const query = ref('');
       const element = ref('');
+      const specialTab = ref('');
       const selected = ref(null);
       const overCell = ref(null);
       const clockSec = ref(0);
@@ -52,9 +53,11 @@
       const filtered = computed(() => {
         const q = query.value.trim().toLowerCase();
         const el = element.value;
+        const sp = specialTab.value;
         return BP.POOL.filter(c =>
           (!q || c.displayName.toLowerCase().includes(q) || String(c.element || '').toLowerCase().includes(q)) &&
-          (!el || c.element === el)
+          (!el || c.element === el) &&
+          (!sp || BP.hasSpecial(c, sp))
         );
       });
       const bench = computed(() => state.value.pick[side.value].filter(id => !state.value.deploy[side.value].includes(id)));
@@ -190,8 +193,8 @@
       });
 
       return {
-        BP, joined, roomInput, gateMsg, state, side, opp, roomCode, query, element, selected, overCell, toast,
-        running, isDeploy, urgent, clockText, statusText, myTurn, used, elements, filtered, bench,
+        BP, joined, roomInput, gateMsg, state, side, opp, roomCode, query, element, specialTab, selected, overCell, toast,
+        running, isDeploy, urgent, clockText, statusText, myTurn, used, elements, filtered, bench, specialTabs: BP.SPECIAL_TABS,
         at, enter, pick, onDrag, drop, tapCell
       };
     }
