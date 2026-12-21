@@ -4,10 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP · 直播</title>
-<link rel="stylesheet" href="live.css?v=20">
+<link rel="stylesheet" href="live.css?v=26">
 </head>
 <body>
 <div id="app" v-cloak class="live">
+
+  <div class="side-aura" :class="acting ? 'side-' + acting : ''"></div>
+  <div class="stage-flash" :key="flashKey" v-if="flashKey"></div>
+  <Transition name="banner">
+    <div class="stage-banner" v-if="bannerText" :key="bannerKey">
+      <span class="banner-line"></span>
+      <span class="banner-text">{{ bannerText }}</span>
+      <span class="banner-line"></span>
+    </div>
+  </Transition>
 
   <div class="live-inner">
     <section class="arena">
@@ -29,7 +39,8 @@
       </div>
     </section>
 
-    <section class="boards" v-if="state.phase !== 'done'">
+    <Transition name="stage" mode="out-in">
+    <section class="boards" v-if="state.phase !== 'done'" key="boards">
       <div class="camp side-a" :class="{acting: acting === 'A'}">
         <div class="camp-head">
           <span class="camp-name">A 方 · 选择</span>
@@ -37,6 +48,7 @@
         </div>
         <div class="pick-grid">
           <div class="pick-cell" v-for="slot in 7" :key="'pa' + slot"
+               :data-slot="'pick-A-' + (slot - 1)"
                :class="{filled: at(state.pick.A, slot - 1), hot: isHot('A','pick',slot - 1)}"
                :style="cardStyle(at(state.pick.A, slot - 1))">
             <div class="pick-portrait">
@@ -52,7 +64,8 @@
         <div class="ban-group" v-for="g in banGroups" :key="'bag' + g.key">
           <span class="group-label">{{ g.label }}</span>
           <div class="ban-box">
-            <div class="ban-cell" v-for="slot in g.slots" :key="'ba' + slot" :class="{filled: at(state.ban.A, slot)}">
+            <div class="ban-cell" v-for="slot in g.slots" :key="'ba' + slot"
+                 :data-slot="'ban-A-' + slot" :class="{filled: at(state.ban.A, slot)}">
               <img v-if="at(state.ban.A, slot)" :src="icon(at(state.ban.A, slot))">
               <img class="ban-lock" v-if="at(state.ban.A, slot)" src="../assets/ban-lock.svg?v=1">
             </div>
@@ -67,6 +80,7 @@
         </div>
         <div class="pick-grid">
           <div class="pick-cell" v-for="slot in 7" :key="'pb' + slot"
+               :data-slot="'pick-B-' + (slot - 1)"
                :class="{filled: at(state.pick.B, slot - 1), hot: isHot('B','pick',slot - 1)}"
                :style="cardStyle(at(state.pick.B, slot - 1))">
             <div class="pick-portrait">
@@ -82,7 +96,8 @@
         <div class="ban-group" v-for="g in banGroups" :key="'bbg' + g.key">
           <span class="group-label">{{ g.label }}</span>
           <div class="ban-box">
-            <div class="ban-cell" v-for="slot in g.slots" :key="'bb' + slot" :class="{filled: at(state.ban.B, slot)}">
+            <div class="ban-cell" v-for="slot in g.slots" :key="'bb' + slot"
+                 :data-slot="'ban-B-' + slot" :class="{filled: at(state.ban.B, slot)}">
               <img v-if="at(state.ban.B, slot)" :src="icon(at(state.ban.B, slot))">
               <img class="ban-lock" v-if="at(state.ban.B, slot)" src="../assets/ban-lock.svg?v=1">
             </div>
@@ -91,7 +106,7 @@
       </div>
     </section>
 
-    <section class="deploy-views" v-else>
+    <section class="deploy-views" v-else key="deploy">
       <div class="deploy-camp side-a">
         <div class="camp-head">
           <span class="camp-name">A 方 · 布阵</span>
@@ -100,7 +115,7 @@
         <div class="deploy-grid">
           <div class="deploy-cell" v-for="i in 9" :key="'da' + i"
                :class="{filled: at(state.deploy.A, i - 1)}"
-               :style="cardStyle(at(state.deploy.A, i - 1))">
+               :style="deployStyle(at(state.deploy.A, i - 1), i)">
             <div class="deploy-portrait">
               <template v-if="at(state.deploy.A, i - 1)">
                 <img :src="portrait(at(state.deploy.A, i - 1))">
@@ -119,7 +134,7 @@
         <div class="deploy-grid">
           <div class="deploy-cell" v-for="i in 9" :key="'db' + i"
                :class="{filled: at(state.deploy.B, i - 1)}"
-               :style="cardStyle(at(state.deploy.B, i - 1))">
+               :style="deployStyle(at(state.deploy.B, i - 1), i)">
             <div class="deploy-portrait">
               <template v-if="at(state.deploy.B, i - 1)">
                 <img :src="portrait(at(state.deploy.B, i - 1))">
@@ -130,8 +145,23 @@
         </div>
       </div>
     </section>
+    </Transition>
 
     <div class="live-foot">{{ state.phase === 'done' ? 'BP 结束' : '奥奇传说 · 1v1 BP' }}</div>
+  </div>
+
+  <!-- 中央登场 → 缩小飞入槽位：由 WAAPI 驱动，随状态实时入队 -->
+  <div class="spotlight" v-if="spot" ref="spotlightEl"
+       :class="['side-' + spot.side, 'cat-' + spot.cat, 'kind-' + spot.kind]"
+       :style="cardStyle(spot.ch)">
+    <div class="spot-aura"></div>
+    <div class="spot-ring"></div>
+    <div class="spot-card" :class="{ban: spot.kind === 'ban'}">
+      <img v-if="spot.kind === 'pick'" :src="portrait(spot.ch)">
+      <img v-else :src="icon(spot.ch)">
+      <span class="portrait-glow"></span>
+      <img v-if="spot.kind === 'ban'" class="spot-lock" src="../assets/ban-lock.svg?v=1">
+    </div>
   </div>
 
   <div class="live-gate" v-if="!connected">
@@ -147,6 +177,6 @@
 <script src="categories.js?v=6"></script>
 <script src="rules.js?v=8"></script>
 <script src="common.js?v=7"></script>
-<script src="live.js?v=9"></script>
+<script src="live.js?v=14"></script>
 </body>
 </html>

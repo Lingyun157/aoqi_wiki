@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const { createApp, ref, computed, onMounted } = Vue;
+  const { createApp, ref, computed, onMounted, nextTick } = Vue;
   const BP = window.BP;
   const R = BP.R;
   const STORE = 'aoqi_bp_live';
@@ -16,6 +16,111 @@
       const clockSec = ref(0);
       const clock = BP.makeClock();
       let link = null;
+
+      /* ---------- 直播演出：中央登场 → 缩小飞入槽位 / 阶段转场 ---------- */
+      const spot = ref(null);
+      const spotlightEl = ref(null);
+      const bannerText = ref('');
+      const bannerKey = ref(0);
+      const flashKey = ref(0);
+      const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      let prevSnap = null;
+      let queue = [];
+      let playing = false;
+      let bannerTimer = null;
+      let flashTimer = null;
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+      const STAGE_LABEL = { ban: '禁用阶段', pick: '选择阶段', deploy: '布阵阶段', done: 'BP 结束' };
+      function triggerStage(prevPhase, nextPhase) {
+        if (prevPhase === nextPhase) return;
+        flashKey.value++;
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => { flashKey.value = 0; }, 950);
+        const label = STAGE_LABEL[nextPhase];
+        if (!label) return;
+        bannerText.value = label;
+        bannerKey.value++;
+        clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => { bannerText.value = ''; }, 1450);
+      }
+
+      // 对比前后状态，找出新落位的精灵（仅首次连接不回放历史）
+      function detectEvents(prev, next) {
+        if (!prev || !next) return [];
+        const out = [];
+        for (const side of ['A', 'B']) {
+          for (const kind of ['pick', 'ban']) {
+            const before = (prev[kind] && prev[kind][side]) || [];
+            const after = (next[kind] && next[kind][side]) || [];
+            for (let i = 0; i < after.length; i++) {
+              const id = after[i];
+              if (id != null && id !== before[i]) {
+                out.push({ kind, side, slot: i, id, ch: BP.CHAR[id], cat: BP.CAT_OF(id) || 'other' });
+              }
+            }
+          }
+        }
+        return out;
+      }
+
+      async function playSpotlight(ev) {
+        if (!ev || !ev.ch) return;
+        const target = document.querySelector('[data-slot="' + ev.kind + '-' + ev.side + '-' + ev.slot + '"] ' +
+          (ev.kind === 'pick' ? '.pick-portrait' : ''));
+        if (!target) return;
+        spot.value = ev;
+        await nextTick();
+        const el = spotlightEl.value;
+        const card = el && el.querySelector('.spot-card');
+        if (!el || !card || !el.animate) { spot.value = null; return; }
+
+        // 1) 中央放大登场（龙尊更隆重）
+        const isDragon = ev.cat === 'dragon';
+        const enter = el.animate([
+          { opacity: 0, transform: 'translate(-50%,-50%) scale(.42)' },
+          { opacity: 1, transform: 'translate(-50%,-50%) scale(1.08)', offset: .72 },
+          { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }
+        ], { duration: isDragon ? 640 : 520, easing: 'cubic-bezier(.22,.85,.24,1)', fill: 'forwards' });
+        await enter.finished.catch(() => {});
+        await sleep(isDragon ? 520 : 320);
+
+        // 2) 逐渐缩小并平移到对应槽位
+        const r = target.getBoundingClientRect();
+        const c = card.getBoundingClientRect();
+        const dx = (r.left + r.width / 2) - (c.left + c.width / 2);
+        const dy = (r.top + r.height / 2) - (c.top + c.height / 2);
+        const sx = Math.max(.08, r.width / Math.max(1, c.width));
+        const sy = Math.max(.08, r.height / Math.max(1, c.height));
+        const fly = el.animate([
+          { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' },
+          { opacity: .92, transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) scale(' + sx + ',' + sy + ')' }
+        ], { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+        await fly.finished.catch(() => {});
+        spot.value = null;
+
+        // 3) 落位反馈：槽位轻微弹入 + 光带扫过
+        target.classList.remove('just-landed');
+        void target.offsetWidth;
+        target.classList.add('just-landed');
+        setTimeout(() => target.classList.remove('just-landed'), 700);
+      }
+
+      async function drain() {
+        if (playing) return;
+        playing = true;
+        while (queue.length) {
+          const ev = queue.shift();
+          try { await playSpotlight(ev); } catch (e) { spot.value = null; }
+        }
+        playing = false;
+      }
+      function enqueue(ev) {
+        if (reducedMotion) return;
+        queue.push(ev);
+        if (queue.length > 6) queue.splice(0, queue.length - 6); // 积压时丢弃最旧演出，状态始终实时
+        drain();
+      }
 
       const running = computed(() => !!state.value.timer && state.value.timer.running);
       const urgent = computed(() => running.value && clockSec.value <= 20);
@@ -56,6 +161,9 @@
         const col = elColor(c);
         return { '--el-main': col.main, '--el-light': col.light, '--el-rgb': col.rgb };
       }
+      function deployStyle(c, i) {
+        return Object.assign({}, cardStyle(c), { '--i': i - 1 });
+      }
       function isHot(side, action, slot) {
         const t = turn.value;
         return !!t && t.side === side && t.action === action && !!t.op && t.op.slot === slot;
@@ -82,13 +190,23 @@
       }
       function apply(data) {
         if (!data || !data.state) return;
-        state.value = data.state;
+        const next = data.state;
+        const snap = { phase: next.phase, pick: next.pick, ban: next.ban };
+        if (prevSnap) {
+          triggerStage(prevSnap.phase, next.phase);
+          detectEvents(prevSnap, next).forEach(enqueue);
+        } else if (next.phase !== 'idle') {
+          triggerStage('idle', next.phase);
+        }
+        prevSnap = JSON.parse(JSON.stringify(snap));
+        state.value = next;
         clock.sync(data.room && data.room.serverTime);
         clockSec.value = clock.remaining(data.state);
       }
 
       function subscribe(code, token) {
         if (link) link.close();
+        prevSnap = null; queue = []; spot.value = null; bannerText.value = ''; flashKey.value = 0;
         link = BP.connect(code, token, apply, null);
         sessionStorage.setItem(STORE, JSON.stringify({ code, token }));
         connected.value = true;
@@ -131,6 +249,7 @@
         state, connected, roomInput, gateMsg, turn,
         running, urgent, clockText, phaseLabel, acting, stepText,
         pickGroups, banGroups, pickCount, banCount, arrCount, slotLabel, scoreA, scoreB,
+        spot, spotlightEl, bannerText, bannerKey, flashKey, deployStyle,
         at, icon, meta: BP.meta, isHot, enter, portrait, elColor, cardStyle
       };
     }

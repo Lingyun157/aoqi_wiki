@@ -106,13 +106,19 @@ body::after{
 .side-b .arena-role{color:var(--b-2);opacity:.9}
 .arena-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:0;min-width:170px}
 .arena-phase{font-size:10px;letter-spacing:.3em;color:var(--ink-2);text-transform:uppercase;font-weight:600}
+/* 计时器：粗矩形线条数字 + 方角仪表盘底座 */
 .arena-clock{
-  font-size:44px;font-weight:230;letter-spacing:.01em;line-height:1.08;
-  font-variant-numeric:tabular-nums;color:var(--ink);
-  text-shadow:0 2px 14px rgba(8,14,32,.85),0 0 30px rgba(8,14,32,.6);
-  transition:color .3s var(--ease);
+  display:inline-block;min-width:136px;text-align:center;
+  font-family:"Bahnschrift SemiBold","Bahnschrift","DIN Alternate","Arial Narrow",sans-serif;
+  font-size:48px;font-weight:800;font-stretch:condensed;letter-spacing:.06em;line-height:1.02;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+  padding:3px 14px 5px;border-radius:6px;
+  background:rgba(10,18,42,.30);border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 1px 1px rgba(255,255,255,.14) inset,0 6px 22px rgba(2,8,24,.26);
+  color:var(--ink);text-shadow:0 2px 10px rgba(8,14,32,.72);
+  transition:color .3s var(--ease),border-color .3s var(--ease);
 }
-.arena-clock.urgent{color:var(--b);text-shadow:0 2px 24px rgba(var(--b-rgb),.5)}
+.arena-clock.urgent{color:#ff6b6b;border-color:rgba(255,107,107,.62)}
 .arena-step{font-size:10px;color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.08em}
 
 /* 双方阵营板 */
@@ -123,6 +129,13 @@ body::after{
   overflow:hidden;
 }
 .camp::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s var(--ease)}
+/* 面板扫光：周期性斜向流光掠过玻璃面板，双方错峰 */
+.camp::after,.deploy-camp::after{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.05) 44%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.05) 56%,transparent 70%);
+  transform:translateX(-125%);animation:panelSweep 6.8s ease-in-out infinite;
+}
+.side-b::after{animation-delay:.9s}
 .camp.side-a::before{background:radial-gradient(600px 300px at 0% 0%,rgba(var(--a-rgb),.16),transparent 70%)}
 .camp.side-b::before{background:radial-gradient(600px 300px at 100% 0%,rgba(var(--b-rgb),.14),transparent 70%)}
 .camp.side-a.acting{
@@ -165,27 +178,33 @@ body::after{
 .pick-cell:not(.filled){opacity:.32}
 .pick-cell:not(.filled) .portrait-glow{opacity:0}
 
-/* 禁用位：小头像方卡 + 压暗表示禁用，居中对称 */
+/* 禁用位：灰→红渐变表示禁用，锁图标严格居中 */
 .ban-label{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:space-between;margin:12px 0 7px;font-size:11px;color:var(--ink-3);letter-spacing:.08em}
 .ban-box{position:relative;z-index:1;display:flex;justify-content:center;gap:7px}
 .ban-cell{
   position:relative;width:44px;height:44px;flex:0 0 44px;border-radius:11px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);
   box-shadow:0 0 0 1px rgba(2,8,24,.22) inset;
+  display:flex;align-items:center;justify-content:center;
   overflow:hidden;transition:background .3s var(--ease),box-shadow .3s var(--ease);
 }
 .ban-cell img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 .ban-cell:not(.filled)::after{content:"";position:absolute;inset:0;background:rgba(8,14,32,.42)}
-.ban-cell.filled::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(2,8,24,.10),rgba(2,8,24,.38));pointer-events:none}
-.side-a .ban-cell.filled{box-shadow:0 0 0 1px rgba(var(--a-rgb),.5) inset,0 0 0 1px rgba(255,255,255,.2) inset,0 4px 12px rgba(var(--a-rgb),.2)}
-.side-b .ban-cell.filled{box-shadow:0 0 0 1px rgba(var(--b-rgb),.5) inset,0 0 0 1px rgba(255,255,255,.2) inset,0 4px 12px rgba(var(--b-rgb),.2)}
-.ban-cell.filled img{filter:saturate(.6) brightness(.95)}
-/* 禁用位中央锁图标：叠加在头像之上，浮于暗化遮罩之上 */
+.ban-cell.filled::after{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,72,72,.30) 0%,rgba(168,20,32,.48) 55%,rgba(58,8,16,.66) 100%);
+  animation:banTint .7s var(--ease) both;
+}
+.side-a .ban-cell.filled,.side-b .ban-cell.filled{
+  box-shadow:0 0 0 1px rgba(255,96,96,.62) inset,0 0 0 1px rgba(255,255,255,.2) inset,0 4px 14px rgba(220,44,44,.28);
+}
+.ban-cell.filled > img:first-child{animation:banGrayToRed .75s var(--ease) both}
+/* 禁用位中央锁图标：inset+margin 严格居中，不受动画位移影响 */
 .ban-cell img.ban-lock{
-  position:absolute;top:50%;left:50%;width:62%;height:62%;
-  transform:translate(-50%,-50%);
-  object-fit:contain;object-position:center;
-  filter:drop-shadow(0 0 2px rgba(255,255,255,.92)) drop-shadow(0 1px 3px rgba(0,0,0,.45));
-  opacity:.96;z-index:3;pointer-events:none;
+  position:absolute;inset:0;margin:auto;width:64%;height:64%;
+  transform:none;object-fit:contain;object-position:center;
+  filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 1px 4px rgba(0,0,0,.55));
+  opacity:.98;z-index:3;pointer-events:none;
+  animation:lockDrop .45s cubic-bezier(.22,.85,.24,1);
 }
 
 /* 布阵展示：双方布阵完成后切换为 3×3 阵型，半身像 + 属性色光带 */
@@ -208,6 +227,80 @@ body::after{
 .deploy-cell.filled .deploy-portrait{background:rgba(255,255,255,.9)}
 .deploy-cell:not(.filled){opacity:.22}
 .deploy-cell:not(.filled) .portrait-glow{opacity:0}
+
+/* ---------- 直播演出：阵营光晕 / 阶段转场 / 中央登场飞入 ---------- */
+.side-aura{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .9s var(--ease);
+  background:linear-gradient(90deg,rgba(var(--a-rgb),.16) 0%,transparent 22%,transparent 78%,rgba(var(--a-rgb),.04) 100%)}
+.side-aura.side-a,.side-aura.side-b{opacity:1}
+.side-aura.side-b{background:linear-gradient(90deg,rgba(var(--b-rgb),.04) 0%,transparent 22%,transparent 78%,rgba(var(--b-rgb),.16) 100%)}
+.live-inner{position:relative;z-index:1}
+
+.stage-flash{position:fixed;inset:0;z-index:6;pointer-events:none;
+  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.02) 34%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.02) 66%,transparent 100%);
+  animation:stageSweep .92s cubic-bezier(.22,.85,.24,1) forwards}
+.stage-banner{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;
+  display:flex;align-items:center;gap:26px;padding:16px 42px;border-radius:999px;
+  background:rgba(10,18,42,.42);border:1px solid rgba(255,255,255,.20);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 1px 1px rgba(255,255,255,.16) inset,0 18px 60px rgba(2,8,24,.42);
+  animation:bannerIn 1.45s cubic-bezier(.22,.85,.24,1) forwards}
+.banner-text{font-size:32px;font-weight:650;letter-spacing:.28em;color:var(--ink);text-shadow:0 2px 20px rgba(2,8,24,.6)}
+.banner-line{width:46px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent)}
+.banner-enter-active,.banner-leave-active{transition:opacity .35s ease,transform .35s var(--ease)}
+.banner-enter-from,.banner-leave-to{opacity:0;transform:translate(-50%,-46%) scale(.94)}
+
+/* 中央登场浮层：放大 → 缩小飞入目标槽位（WAAPI 驱动） */
+.spotlight{position:fixed;left:50%;top:50%;z-index:8;pointer-events:none;transform:translate(-50%,-50%);transform-origin:center center}
+.spot-aura{position:absolute;left:50%;top:50%;width:520px;height:520px;transform:translate(-50%,-50%);
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(var(--el-rgb),.32) 0%,rgba(var(--a-rgb),.14) 38%,transparent 70%)}
+.side-b .spot-aura{background:radial-gradient(circle,rgba(var(--el-rgb),.32) 0%,rgba(var(--b-rgb),.14) 38%,transparent 70%)}
+.spot-ring{position:absolute;left:50%;top:50%;width:420px;height:420px;transform:translate(-50%,-50%);
+  border-radius:50%;border:1px solid rgba(var(--el-rgb),.5);box-shadow:0 0 36px rgba(var(--el-rgb),.28) inset,0 0 36px rgba(var(--el-rgb),.2);
+  animation:ringSpin 3.2s linear infinite}
+.cat-dragon .spot-ring{border-width:2px;border-color:rgba(233,185,106,.72);box-shadow:0 0 44px rgba(233,185,106,.35) inset,0 0 44px rgba(233,185,106,.28)}
+.spot-card{position:relative;width:255px;height:510px;border-radius:22px;overflow:hidden;
+  background:rgba(18,28,56,.9);border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 0 0 5px rgba(var(--a-rgb),.26),0 24px 70px rgba(2,8,24,.65),0 0 60px rgba(var(--el-rgb),.44)}
+.side-b .spot-card{box-shadow:0 0 0 5px rgba(var(--b-rgb),.26),0 24px 70px rgba(2,8,24,.65),0 0 60px rgba(var(--el-rgb),.44)}
+.spot-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.spot-card.ban{width:150px;height:150px;border-radius:20px;animation:banReveal .9s var(--ease) both}
+.spot-card.ban::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,72,72,.30),rgba(120,12,24,.58))}
+.spot-card .portrait-glow{height:40%}
+.spot-lock{position:absolute!important;inset:0;margin:auto;width:64%;height:64%;
+  transform:none;object-fit:contain;object-position:center;z-index:4;
+  filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 1px 4px rgba(0,0,0,.5));
+  animation:lockDrop .45s cubic-bezier(.22,.85,.24,1)}
+
+/* 落位反馈：弹入 + 光带扫过 */
+.pick-portrait.just-landed,.ban-cell.just-landed{animation:landPop .6s cubic-bezier(.22,.85,.24,1)}
+.pick-portrait.just-landed::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%);
+  animation:landShine .65s ease-out}
+
+/* 阶段切换与布阵错峰入场 */
+.stage-enter-active,.stage-leave-active{transition:opacity .42s var(--ease),transform .42s var(--ease)}
+.stage-enter-from{opacity:0;transform:translateY(24px) scale(.985)}
+.stage-leave-to{opacity:0;transform:translateY(-16px) scale(.985)}
+.deploy-views .deploy-cell.filled{animation:deployIn .55s cubic-bezier(.22,.85,.24,1) backwards;animation-delay:calc(var(--i,0) * 55ms)}
+.arena-clock.urgent{animation:clockPulse 1s ease-in-out infinite}
+.arena-side.active .arena-label{animation:sideGlow 2.6s ease-in-out infinite}
+
+@keyframes stageSweep{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes bannerIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.86)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
+@keyframes ringSpin{0%{transform:translate(-50%,-50%) rotate(0deg)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes lockDrop{0%{opacity:0;transform:scale(1.7)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
+@keyframes banGrayToRed{0%{filter:grayscale(1) brightness(.62) contrast(.9)}55%{filter:grayscale(.5) sepia(.45) hue-rotate(-28deg) saturate(1.5) brightness(.84)}100%{filter:grayscale(.22) sepia(.35) hue-rotate(-22deg) saturate(1.55) brightness(.94)}}
+@keyframes banReveal{0%{filter:grayscale(1) brightness(.62)}100%{filter:grayscale(.22) sepia(.35) hue-rotate(-22deg) saturate(1.55) brightness(.94)}}
+@keyframes banTint{0%{opacity:0}100%{opacity:1}}
+@keyframes panelSweep{0%,58%{transform:translateX(-125%)}100%{transform:translateX(125%)}}
+@keyframes landPop{0%{transform:scale(1.14);filter:brightness(1.35)}60%{transform:scale(.98);filter:brightness(1.08)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes landShine{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes deployIn{0%{opacity:0;transform:translateY(22px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes clockPulse{0%,100%{transform:scale(1);text-shadow:0 2px 24px rgba(var(--b-rgb),.5)}50%{transform:scale(1.06);text-shadow:0 2px 34px rgba(var(--b-rgb),.85)}}
+@keyframes sideGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+@media(prefers-reduced-motion:reduce){.spotlight,.stage-flash,.stage-banner{display:none!important}*{animation:none!important;transition:none!important}}
 
 .live-foot{text-align:center;font-size:12px;color:var(--ink-3);letter-spacing:.18em;padding-bottom:2px}
 
