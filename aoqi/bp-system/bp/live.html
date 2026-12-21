@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP · 直播</title>
-<link rel="stylesheet" href="live.css?v=27">
+<link rel="stylesheet" href="live.css?v=28">
 </head>
 <body>
 <div id="app" v-cloak class="live">
@@ -50,7 +50,7 @@
         <div class="pick-grid">
           <div class="pick-cell" v-for="slot in 7" :key="'pa' + slot"
                :data-slot="'pick-A-' + (slot - 1)"
-               :class="{filled: at(state.pick.A, slot - 1), hot: isHot('A','pick',slot - 1)}"
+               :class="{filled: at(state.pick.A, slot - 1), hot: isHot('A','pick',slot - 1), dragon: slot <= 2, spirit: slot === 3}"
                :style="cardStyle(at(state.pick.A, slot - 1))">
             <div class="pick-portrait">
               <template v-if="at(state.pick.A, slot - 1)">
@@ -82,7 +82,7 @@
         <div class="pick-grid">
           <div class="pick-cell" v-for="slot in 7" :key="'pb' + slot"
                :data-slot="'pick-B-' + (slot - 1)"
-               :class="{filled: at(state.pick.B, slot - 1), hot: isHot('B','pick',slot - 1)}"
+               :class="{filled: at(state.pick.B, slot - 1), hot: isHot('B','pick',slot - 1), dragon: slot <= 2, spirit: slot === 3}"
                :style="cardStyle(at(state.pick.B, slot - 1))">
             <div class="pick-portrait">
               <template v-if="at(state.pick.B, slot - 1)">

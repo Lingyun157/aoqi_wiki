@@ -193,6 +193,21 @@ body::after{
   animation:borderFlow 3.4s linear infinite;
 }
 .pick-cell.hot .pick-portrait::before{animation-duration:1.5s;padding:3px}
+/* 龙尊位（紫金流光）与通灵位（灵紫流光）：区别于其他位的属性色流光 */
+.pick-cell.dragon.filled .pick-portrait::before{
+  background:conic-gradient(from var(--ang,0deg),
+    transparent 0deg,transparent 215deg,
+    rgba(168,92,255,.45) 255deg,#b47bff 300deg,#f3d59b 340deg,transparent 360deg);
+  animation-duration:2.6s;padding:2.4px;
+}
+.pick-cell.spirit.filled .pick-portrait::before{
+  background:conic-gradient(from var(--ang,0deg),
+    transparent 0deg,transparent 215deg,
+    rgba(140,74,255,.5) 255deg,#c084fc 305deg,#f0abfc 345deg,transparent 360deg);
+  animation-duration:2.1s;padding:2.4px;
+}
+.pick-cell.dragon.hot .pick-portrait::before{padding:3.2px;animation-duration:1.2s}
+.pick-cell.spirit.hot .pick-portrait::before{padding:3.2px;animation-duration:1.1s}
 .pick-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 .portrait-glow{
   position:absolute;left:0;right:0;bottom:0;height:38%;pointer-events:none;
@@ -208,6 +223,10 @@ body::after{
 .side-b .pick-cell.hot .pick-portrait{box-shadow:0 0 0 2px var(--b),0 0 0 5px rgba(var(--b-rgb),.15),0 12px 26px rgba(var(--b-rgb),.28);transform:translateY(-4px);animation:pulseB 2.4s ease-in-out infinite}
 .pick-cell:not(.filled){opacity:.32}
 .pick-cell:not(.filled) .portrait-glow{opacity:0}
+.pick-cell.dragon .pick-portrait{box-shadow:0 0 0 1px rgba(180,123,255,.42) inset,0 0 0 1px rgba(2,8,24,.24) inset,0 6px 16px rgba(2,8,24,.22)}
+.pick-cell.spirit .pick-portrait{box-shadow:0 0 0 1px rgba(220,138,255,.46) inset,0 0 0 1px rgba(2,8,24,.24) inset,0 6px 16px rgba(2,8,24,.22)}
+.pick-cell.dragon .slot-tag{color:#f3d59b;background:rgba(72,34,120,.62)}
+.pick-cell.spirit .slot-tag{color:#e9c6ff;background:rgba(88,32,124,.62)}
 
 /* 禁用位：灰→红渐变表示禁用，锁图标严格居中 */
 .ban-label{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:space-between;margin:12px 0 7px;font-size:11px;color:var(--ink-3);letter-spacing:.08em}
