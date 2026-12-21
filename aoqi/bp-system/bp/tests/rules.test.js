@@ -21,6 +21,30 @@ assert.strictEqual(C.categoryOf({ id: 9998 }), 'dragon');
 assert.strictEqual(C.categoryOf({ id: 7319, job: '神通灵师' }), 'spirit'); // 究不属于龙尊白名单，按职业归通灵
 assert.strictEqual(C.categoryOf({ id: 6481, job: '神平衡' }), 'other');
 
+// 通灵池细分：幻元师≠通灵师（小亚咪无通灵师标记 → 其他池）
+assert.strictEqual(C.isSpiritJob({ job: '幻元师', specialJobs: [] }), false, '纯幻元师不算通灵师');
+assert.strictEqual(C.isSpiritJob({ job: '幻元师', specialJobs: ['通灵师'] }), true, '带通灵师标记的幻元师算通灵师');
+
+// 用真实 197 池校验：同形态只留 id 最大的黑金版，旧形态排除
+const realPool = require('../../data/characters.json');
+const realPools = C.buildPools(realPool);
+assert.strictEqual(realPool.length, 197);
+assert.strictEqual(realPools.dragon.size, 17);
+assert.strictEqual(realPools.spirit.size, 15, '通灵池应为15只黑金版');
+assert.strictEqual(realPools.all.size + realPools.excluded.size, 197, '三池+排除覆盖全部角色');
+const groups = {};
+realPool.filter(c => C.isSpiritJob(c)).forEach(c => {
+  const k = C.spiritBaseName(c);
+  (groups[k] = groups[k] || []).push(c);
+});
+for (const arr of Object.values(groups)) {
+  const max = Math.max(...arr.map(c => c.id));
+  assert(realPools.spirit.has(max), '每组黑金版应入通灵池: ' + max);
+  for (const c of arr) if (c.id !== max) assert(realPools.excluded.has(c.id), '旧形态应排除: ' + c.id);
+}
+const xiaoyami = realPool.find(c => c.displayName.includes('小亚咪'));
+assert.strictEqual(C.categoryOf(xiaoyami), 'other', '小亚咪应归其他池');
+
 // 流程：17 回合，每回合 side/action/op 正确
 assert.strictEqual(R.ORDER.length, 17);
 assert.strictEqual(R.STEP_DURATION, 60);

@@ -40,24 +40,55 @@
 
   const DRAGON_SET = new Set(DRAGON_IDS);
 
-  // 通灵师系：神通灵师、幻元师（幻元师是通灵师的进阶职业名）
-  const SPIRIT_JOBS = new Set(['神通灵师', '幻元师']);
+  // 通灵师系：只认「神通灵师」职业，或明确带「通灵师」标记的精灵。
+  // 注意：幻元师本身不等于通灵师（如「奥秘栖心·小亚咪」是幻元师但无通灵师标记，
+  // 属于其他池）；「诺雅/昆吾/弥娅」等虽是幻元师但带通灵师标记，仍算通灵师系。
+  const SPIRIT_JOBS = new Set(['神通灵师']);
   function isSpiritJob(c) {
     if (!c) return false;
     if (SPIRIT_JOBS.has(c.job)) return true;
     return !!(c.specialJobs && c.specialJobs.includes('通灵师'));
   }
 
+  // 同形态去重：通灵师里每只精灵有「钻石 / 黑金」两个形态，本质是同一只。
+  // 按本名（"·"后一段）分组，只保留 id 最大的那只（黑金版），其余旧形态不参与 BP。
+  // 该集合在 buildPools 时按当前角色数组计算；categoryOf 依赖它，故 buildPools
+  // 必须在分类判定前调用（server.js / common.js 均已在加载池时调用）。
+  let SPIRIT_EXCLUDED = new Set();
+
+  function spiritBaseName(c) {
+    const n = String((c && (c.displayName || c.name)) || '');
+    const parts = n.split('·');
+    return (parts.length > 1 ? parts[parts.length - 1] : n).trim();
+  }
+
   function categoryOf(pet) {
     if (!pet) return null;
     const id = Number(pet.id);
     if (DRAGON_SET.has(id)) return 'dragon';
+    if (SPIRIT_EXCLUDED.has(id)) return 'excluded'; // 旧形态（钻石版），不参与 BP
     if (isSpiritJob(pet)) return 'spirit';
     return 'other';
   }
 
   // 由角色数组构建三池的 ID 集合（供规则引擎校验）
   function buildPools(chars) {
+    // 先计算通灵池同形态要排除的旧形态 id（每组保留 id 最大的黑金版）
+    const groups = new Map();
+    for (const c of chars) {
+      if (!isSpiritJob(c)) continue;
+      const key = spiritBaseName(c);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(c);
+    }
+    SPIRIT_EXCLUDED = new Set();
+    for (const arr of groups.values()) {
+      if (arr.length <= 1) continue;
+      let keeper = arr[0];
+      for (const c of arr) if (Number(c.id) > Number(keeper.id)) keeper = c;
+      for (const c of arr) if (c !== keeper) SPIRIT_EXCLUDED.add(Number(c.id));
+    }
+
     const dragon = new Set();
     const spirit = new Set();
     const other = new Set();
@@ -66,15 +97,19 @@
       const cat = categoryOf(c);
       if (cat === 'dragon') dragon.add(id);
       else if (cat === 'spirit') spirit.add(id);
-      else other.add(id);
+      else if (cat === 'other') other.add(id);
     }
-    return { dragon, spirit, other, all: new Set([...dragon, ...spirit, ...other]) };
+    return {
+      dragon, spirit, other,
+      excluded: new Set(SPIRIT_EXCLUDED),
+      all: new Set([...dragon, ...spirit, ...other])
+    };
   }
 
   const CAT_LABEL = { dragon: '龙尊', spirit: '通灵', other: '其他' };
 
   return {
     DRAGON_IDS, DRAGON_SET, SPIRIT_JOBS,
-    isSpiritJob, categoryOf, buildPools, CAT_LABEL
+    isSpiritJob, spiritBaseName, categoryOf, buildPools, CAT_LABEL
   };
 });

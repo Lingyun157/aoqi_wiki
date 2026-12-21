@@ -169,7 +169,18 @@ body::after{
   opacity:.96;z-index:3;pointer-events:none;
 }
 
-.live-foot{text-align:center;font-size:12px;color:var(--ink-3);letter-spacing:.18em;padding-bottom:2px}
+.live-foot{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  text-align:center;font-size:12px;color:var(--ink-3);letter-spacing:.18em;padding-bottom:2px;
+}
+/* 赛事 logo：深色圆角底座承载，screen 混合去掉黑底，只留红金主体 */
+.live-logo-wrap{
+  display:inline-flex;width:64px;height:64px;border-radius:16px;overflow:hidden;
+  background:radial-gradient(circle at 50% 32%,#2a1c34 0%,#120e20 72%);
+  border:1px solid rgba(233,185,106,.34);
+  box-shadow:0 1px 1px rgba(255,255,255,.14) inset,0 6px 18px rgba(2,8,24,.4),0 0 18px rgba(233,185,106,.12);
+}
+.live-logo{width:100%;height:100%;object-fit:cover;object-position:center;display:block;mix-blend-mode:screen;opacity:.95}
 
 /* 进入层：深色玻璃卡片 */
 .live-gate{

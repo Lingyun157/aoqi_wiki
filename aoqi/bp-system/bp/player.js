@@ -68,6 +68,7 @@
         const sp = specialTab.value;
         const c = cat.value;
         return BP.POOL.filter(p =>
+          BP.CAT_OF(p.id) !== 'excluded' &&
           (!c || BP.CAT_OF(p.id) === c) &&
           (!q || p.displayName.toLowerCase().includes(q) || String(p.element || '').toLowerCase().includes(q)) &&
           (!el || p.element === el) &&

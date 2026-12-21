@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP · 直播</title>
-<link rel="stylesheet" href="live.css?v=14">
+<link rel="stylesheet" href="live.css?v=15">
 </head>
 <body>
 <div id="app" v-cloak class="live">
@@ -90,7 +90,10 @@
       </div>
     </section>
 
-    <div class="live-foot">{{ state.phase === 'done' ? 'BP 结束' : '奥奇传说 · 1v1 BP' }}</div>
+    <div class="live-foot">
+      <span class="live-logo-wrap"><img class="live-logo" src="../assets/aowang-cup.jpg?v=1" alt="奥王杯"></span>
+      <span class="live-foot-text">{{ state.phase === 'done' ? 'BP 结束' : '奥奇传说 · 1v1 BP' }}</span>
+    </div>
   </div>
 
   <div class="live-gate" v-if="!connected">
@@ -103,9 +106,9 @@
 
 <script src="vendor/vue.global.prod.js"></script>
 <script src="../data/pool.js?v=b031be46"></script>
-<script src="categories.js?v=5"></script>
-<script src="rules.js?v=5"></script>
-<script src="common.js?v=5"></script>
-<script src="live.js?v=5"></script>
+<script src="categories.js?v=6"></script>
+<script src="rules.js?v=6"></script>
+<script src="common.js?v=6"></script>
+<script src="live.js?v=6"></script>
 </body>
 </html>
