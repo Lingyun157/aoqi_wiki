@@ -125,26 +125,15 @@ function broadcast(room, except) {
 }
 
 /* 服务端推进：计时到期统一处理，客户端不需要各自判断。
- * BP 总时长到期 → 剩余步骤一次性自动完成；布阵到期 → 剩余精灵自动入位。 */
+ * BP 超时 → 当前回合直接不选/不禁用（留空）并进入下一回合计时；
+ * 布阵超时 → 剩余精灵自动入位以完成阵型。 */
 function tick() {
   const now = Date.now();
   for (const room of rooms.values()) {
     const s = room.state;
     if (s.timer && s.timer.running && now >= s.timer.deadline) {
-      let cur = s;
-      if (s.phase === 'ban' || s.phase === 'pick') {
-        // 超时：连续补完所有剩余回合（无人操作时瞬间走完，避免反复等 60s）
-        let guard = 0;
-        while (R.currentTurn(cur) && guard++ < 100) {
-          const r = R.autoAction(cur, now, POOLS, Math.random);
-          if (!r.ok) break;
-          cur = r.state;
-        }
-      } else if (s.phase === 'deploy') {
-        const r = R.autoDeploy(cur, now);
-        if (r.ok) cur = r.state;
-      }
-      if (cur !== s) { room.state = cur; room.touchedAt = now; broadcast(room); }
+      const r = R.handleTimeout(s, now, POOLS, Math.random);
+      if (r.ok && r.state !== s) { room.state = r.state; room.touchedAt = now; broadcast(room); }
     }
     if (now - room.touchedAt > ROOM_TTL && room.clients.size === 0) rooms.delete(room.code);
   }
@@ -157,6 +146,8 @@ function applyControl(room, cmd, now) {
   const s = room.state;
   if (cmd === 'start') {
     if (s.phase !== 'idle') return { ok: false, error: '比赛已经开始' };
+    const online = publicRoom(room).online;
+    if (!online.A || !online.B) return { ok: false, error: 'A、B 两位选手都在线就位后才能开始' };
     return R.start(s, now);
   }
   if (cmd === 'pause') return R.pause(s, now);
@@ -176,7 +167,7 @@ function applyControl(room, cmd, now) {
     if (s.phase !== 'ban' && s.phase !== 'pick') return { ok: false, error: '当前不在 BP 阶段' };
     let cur = s;
     while (R.currentTurn(cur)) {
-      const r = R.autoAction(cur, now, POOL_IDS, Math.random);
+      const r = R.autoAction(cur, now);
       if (!r.ok) break;
       cur = r.state;
     }
