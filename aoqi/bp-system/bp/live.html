@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP · 直播</title>
-<link rel="stylesheet" href="live.css?v=26">
+<link rel="stylesheet" href="live.css?v=27">
 </head>
 <body>
 <div id="app" v-cloak class="live">
@@ -26,9 +26,10 @@
         <div class="arena-role">{{ acting === 'A' ? (turn.action === 'ban' ? '禁用中' : '选择中') : 'A 阵营' }}</div>
       </div>
 
-      <div class="arena-center">
+      <div class="arena-center" :class="{'side-b-active': acting === 'B'}">
         <img class="arena-logo" src="../assets/aowang-cup.png?v=1" alt="奥王杯">
         <div class="arena-clock" :class="{urgent: urgent}">{{ clockText }}</div>
+        <div class="time-track"><div class="time-fill" :class="{urgent: urgent}" :style="{width: timePct + '%'}"></div></div>
         <div class="arena-phase">{{ phaseLabel }}</div>
         <div class="arena-step">{{ stepText }}</div>
       </div>
@@ -177,6 +178,6 @@
 <script src="categories.js?v=6"></script>
 <script src="rules.js?v=8"></script>
 <script src="common.js?v=7"></script>
-<script src="live.js?v=14"></script>
+<script src="live.js?v=15"></script>
 </body>
 </html>

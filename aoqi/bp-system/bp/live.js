@@ -125,6 +125,15 @@
       const running = computed(() => !!state.value.timer && state.value.timer.running);
       const urgent = computed(() => running.value && clockSec.value <= 20);
       const clockText = computed(() => state.value.phase === 'done' ? '00:00' : BP.fmtClock(clockSec.value));
+      // 时间条与计时器同源：按当前阶段总时长换算剩余百分比
+      const totalSec = computed(() => {
+        const p = state.value.phase;
+        if (p === 'deploy') return R.DEPLOY_DURATION;
+        if (p === 'ban' || p === 'pick') return R.STEP_DURATION;
+        return 0;
+      });
+      const timePct = computed(() => totalSec.value
+        ? Math.max(0, Math.min(100, clockSec.value / totalSec.value * 100)) : 0);
       const turn = computed(() => R.currentTurn(state.value));
       const phaseLabel = computed(() => {
         const p = state.value.phase;
@@ -247,7 +256,7 @@
 
       return {
         state, connected, roomInput, gateMsg, turn,
-        running, urgent, clockText, phaseLabel, acting, stepText,
+        running, urgent, clockText, timePct, phaseLabel, acting, stepText,
         pickGroups, banGroups, pickCount, banCount, arrCount, slotLabel, scoreA, scoreB,
         spot, spotlightEl, bannerText, bannerKey, flashKey, deployStyle,
         at, icon, meta: BP.meta, isHot, enter, portrait, elColor, cardStyle
