@@ -62,6 +62,12 @@ body::after{
   overflow:hidden;
 }
 
+/* 赛事 logo：透明底 PNG，左上角悬浮，不挡计时与阵营文字 */
+.arena-logo{
+  position:fixed;top:10px;left:18px;z-index:4;width:74px;height:auto;display:block;pointer-events:none;
+  filter:drop-shadow(0 3px 12px rgba(2,8,24,.5)) drop-shadow(0 0 6px rgba(233,185,106,.28));
+}
+
 /* 对阵头：A 蓝 · 阶段计时 · B 红（比例已压缩）
  * 透明浮层：不铺玻璃底，避免遮挡底图脸部；文字靠阴影保证可读 */
 .arena{
@@ -70,13 +76,15 @@ body::after{
   background:transparent;border:0;box-shadow:none;
   -webkit-backdrop-filter:none;backdrop-filter:none;
 }
+/* A/B 阵营：去掉圆角边框，仅保留文字与阴影 */
 .arena-side{position:relative;z-index:1;display:inline-flex;flex-direction:column;gap:2px;transition:opacity .35s var(--ease);
-  padding:7px 18px;border-radius:16px;
-  background:rgba(12,20,44,.52);border:1px solid rgba(255,255,255,.14);
-  box-shadow:0 6px 22px rgba(2,8,24,.28);
-  -webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%);
-  text-shadow:0 1px 8px rgba(8,14,32,.5)}
+  padding:4px 6px;border-radius:0;
+  background:transparent;border:0;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  text-shadow:0 2px 12px rgba(8,14,32,.95),0 1px 4px rgba(8,14,32,.8)}
 .arena-side:last-child{text-align:right;align-items:flex-end}
+/* 左侧给赛事 logo 让位，避免 A 方文字与 logo 重叠 */
+.side-a{margin-left:78px}
 .arena-side:not(.active){opacity:.62}
 .arena-label{font-size:23px;font-weight:680;letter-spacing:.02em;line-height:1.1}
 .side-a .arena-label{background:linear-gradient(120deg,var(--a-2),var(--a));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -169,18 +177,7 @@ body::after{
   opacity:.96;z-index:3;pointer-events:none;
 }
 
-.live-foot{
-  display:flex;flex-direction:column;align-items:center;gap:6px;
-  text-align:center;font-size:12px;color:var(--ink-3);letter-spacing:.18em;padding-bottom:2px;
-}
-/* 赛事 logo：深色圆角底座承载，screen 混合去掉黑底，只留红金主体 */
-.live-logo-wrap{
-  display:inline-flex;width:64px;height:64px;border-radius:16px;overflow:hidden;
-  background:radial-gradient(circle at 50% 32%,#2a1c34 0%,#120e20 72%);
-  border:1px solid rgba(233,185,106,.34);
-  box-shadow:0 1px 1px rgba(255,255,255,.14) inset,0 6px 18px rgba(2,8,24,.4),0 0 18px rgba(233,185,106,.12);
-}
-.live-logo{width:100%;height:100%;object-fit:cover;object-position:center;display:block;mix-blend-mode:screen;opacity:.95}
+.live-foot{text-align:center;font-size:12px;color:var(--ink-3);letter-spacing:.18em;padding-bottom:2px}
 
 /* 进入层：深色玻璃卡片 */
 .live-gate{
