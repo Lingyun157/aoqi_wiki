@@ -229,4 +229,17 @@ const resumed = R.resume(paused, now+60000).state;
 assert.strictEqual(resumed.timer.running,true);
 assert.strictEqual(R.remaining(resumed, now+60000),30);
 
+// 计分板：导播加分，独立于 BP 流程，分数不为负
+let sc = R.initialState();
+assert.deepStrictEqual(sc.score, { A: 0, B: 0 });
+sc = R.score(sc, 'A', 1, now).state;
+assert.strictEqual(sc.score.A, 1);
+sc = R.score(sc, 'A', 1, now).state;
+assert.strictEqual(sc.score.A, 2);
+sc = R.score(sc, 'A', -1, now).state;
+assert.strictEqual(sc.score.A, 1);
+assert.strictEqual(R.score(sc, 'B', -1, now).state.score.B, 0, '分数不应为负');
+assert.strictEqual(R.score(sc, 'C', 1, now).ok, false, '无效阵营应拒绝');
+assert.deepStrictEqual(R.scoreReset(sc, now).state.score, { A: 0, B: 0 });
+
 console.log('BP rules tests passed (new 17-round rules)');

@@ -70,6 +70,8 @@
       // 玩家主动跳过龙尊/通灵后，该方该类后续 pick 位自动跳过
       skipped: { A: { dragon: false, spirit: false }, B: { dragon: false, spirit: false } },
       deploy: { A: Array(9).fill(null), B: Array(9).fill(null) },
+      // 计分板：导播判定胜负后手动加分，与 BP 流程独立
+      score: { A: 0, B: 0 },
       timer: { running: false, deadline: 0, remaining: STEP_DURATION, scope: '' },
       log: [],
       updatedAt: 0
@@ -309,10 +311,30 @@
     return { ok: true, state: next };
   }
 
+  // 计分板：导播判定胜负后加分（side=A/B，delta=+1/-1），不改变 BP 流程
+  function score(s, side, delta, now) {
+    if (side !== 'A' && side !== 'B') return { ok: false, error: '无效阵营' };
+    const d = Number(delta) === -1 ? -1 : 1;
+    const next = clone(s);
+    next.score = next.score || { A: 0, B: 0 };
+    const val = Math.max(0, (Number(next.score[side]) || 0) + d);
+    next.score[side] = val;
+    next.version++;
+    next.updatedAt = now || Date.now();
+    return { ok: true, state: next };
+  }
+  function scoreReset(s, now) {
+    const next = clone(s);
+    next.score = { A: 0, B: 0 };
+    next.version++;
+    next.updatedAt = now || Date.now();
+    return { ok: true, state: next };
+  }
+
   return {
     ORDER, STEP_DURATION, DEPLOY_DURATION, BAN_SLOTS, PICK_SLOTS, SLOT_LABEL, slotLabel,
     initialState, start, reset, currentTurn, usedIds, isUsed, applyAction,
     autoAction, autoDeploy, handleTimeout, deployReady, placeDeploy,
-    remaining, pause, resume, clone
+    remaining, pause, resume, score, scoreReset, clone
   };
 });

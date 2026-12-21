@@ -162,6 +162,12 @@ function applyControl(room, cmd, now) {
   if (cmd === 'pause') return R.pause(s, now);
   if (cmd === 'resume') return R.resume(s, now);
   if (cmd === 'reset') return R.reset(s, now);
+  // 计分板：导播判定胜负后加分（仅导播 token 可调用 control 接口）
+  if (cmd === 'scoreA') return R.score(s, 'A', 1, now);
+  if (cmd === 'scoreB') return R.score(s, 'B', 1, now);
+  if (cmd === 'scoreMinusA') return R.score(s, 'A', -1, now);
+  if (cmd === 'scoreMinusB') return R.score(s, 'B', -1, now);
+  if (cmd === 'scoreReset') return R.scoreReset(s, now);
   if (cmd === 'skip') {
     if (s.phase !== 'ban' && s.phase !== 'pick') return { ok: false, error: '当前不在 BP 阶段' };
     return R.handleTimeout(s, now, POOLS, Math.random);
@@ -212,7 +218,8 @@ function serveStatic(res, relPath) {
     res.writeHead(200, {
       'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
       'Content-Length': st.size,
-      'Cache-Control': 'no-cache'
+      // HTML/JS/CSS 不缓存：部署或改版后用户刷新即见最新界面，避免旧版残留
+      'Cache-Control': 'no-store'
     });
     fs.createReadStream(file).pipe(res);
   });

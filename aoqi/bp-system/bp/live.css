@@ -62,9 +62,9 @@ body::after{
   overflow:hidden;
 }
 
-/* 赛事 logo：透明底 PNG，左上角悬浮，不挡计时与阵营文字 */
+/* 赛事 logo：透明底 PNG，居中置于计时器上方 */
 .arena-logo{
-  position:fixed;top:10px;left:18px;z-index:4;width:74px;height:auto;display:block;pointer-events:none;
+  display:block;width:76px;height:auto;margin:0 auto 2px;pointer-events:none;
   filter:drop-shadow(0 3px 12px rgba(2,8,24,.5)) drop-shadow(0 0 6px rgba(233,185,106,.28));
 }
 
@@ -83,17 +83,28 @@ body::after{
   -webkit-backdrop-filter:none;backdrop-filter:none;
   text-shadow:0 2px 12px rgba(8,14,32,.95),0 1px 4px rgba(8,14,32,.8)}
 .arena-side:last-child{text-align:right;align-items:flex-end}
-/* 左侧给赛事 logo 让位，避免 A 方文字与 logo 重叠 */
-.side-a{margin-left:78px}
-.arena-side:not(.active){opacity:.62}
-.arena-label{font-size:23px;font-weight:680;letter-spacing:.02em;line-height:1.1}
-.side-a .arena-label{background:linear-gradient(120deg,var(--a-2),var(--a));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.side-b .arena-label{background:linear-gradient(120deg,var(--b),var(--b-2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+/* 阵营文字始终清晰：不透明度拉满，靠深色阴影在浅色底图上保证可读 */
+.arena-side:not(.active){opacity:1}
+.arena-label,.arena-role{text-shadow:0 2px 14px rgba(8,14,32,.95),0 1px 5px rgba(8,14,32,.9),0 0 22px rgba(8,14,32,.6)}
+/* 计分：比分数字醒目，跟在阵营名后 */
+.arena-score{
+  display:inline-block;min-width:26px;text-align:center;
+  font-size:26px;font-weight:700;line-height:1;vertical-align:middle;
+  font-variant-numeric:tabular-nums;margin:0 6px;
+  -webkit-text-fill-color:var(--ink);color:var(--ink);
+  text-shadow:0 2px 14px rgba(8,14,32,.9),0 0 20px rgba(255,255,255,.25);
+}
+.side-a .arena-score{text-shadow:0 2px 14px rgba(8,14,32,.9),0 0 22px rgba(var(--a-rgb),.5)}
+.side-b .arena-score{text-shadow:0 2px 14px rgba(8,14,32,.9),0 0 22px rgba(var(--b-rgb),.5)}
+/* 阵营名用纯亮色 + 强阴影（渐变文字无法投影，浅色底图上会看不清） */
+.arena-label{font-size:23px;font-weight:720;letter-spacing:.02em;line-height:1.1;
+  text-shadow:0 2px 16px rgba(8,14,32,.98),0 1px 6px rgba(8,14,32,.95),0 0 26px rgba(8,14,32,.7)}
+.side-a .arena-label{color:var(--a-2)}
+.side-b .arena-label{color:var(--b-2)}
 .arena-role{font-size:11px;letter-spacing:.1em;color:var(--ink-2)}
-.side-a .arena-role{color:var(--a)}
-.side-b .arena-role{color:var(--b)}
-.arena-side:not(.active) .arena-role{color:var(--ink-3)}
-.arena-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:0;min-width:150px}
+.side-a .arena-role{color:var(--a-2);opacity:.9}
+.side-b .arena-role{color:var(--b-2);opacity:.9}
+.arena-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:0;min-width:170px}
 .arena-phase{font-size:10px;letter-spacing:.3em;color:var(--ink-2);text-transform:uppercase;font-weight:600}
 .arena-clock{
   font-size:44px;font-weight:230;letter-spacing:.01em;line-height:1.08;

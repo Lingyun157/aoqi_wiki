@@ -73,6 +73,9 @@
       function arrCount(arr) { return (arr || []).filter(x => x != null).length; }
       function pickCount(side) { return arrCount(state.value.pick[side]); }
       function banCount(side) { return arrCount(state.value.ban[side]); }
+      // 计分板（导播加分，旧房间无 score 时兜底 0）
+      const scoreA = computed(() => (state.value.score && state.value.score.A) || 0);
+      const scoreB = computed(() => (state.value.score && state.value.score.B) || 0);
       // 扁平槽位下标 → 类别名（0/1龙尊 2通灵 3/4/5/6其他）
       function slotLabel(slot) {
         return slot < 2 ? '龙尊' : slot === 2 ? '通灵' : '其他';
@@ -127,7 +130,7 @@
       return {
         state, connected, roomInput, gateMsg, turn,
         running, urgent, clockText, phaseLabel, acting, stepText,
-        pickGroups, banGroups, pickCount, banCount, slotLabel,
+        pickGroups, banGroups, pickCount, banCount, slotLabel, scoreA, scoreB,
         at, icon, meta: BP.meta, isHot, enter, portrait, elColor, cardStyle
       };
     }

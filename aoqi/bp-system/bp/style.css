@@ -295,6 +295,15 @@ body::after{
 .btn.solid{background:linear-gradient(135deg,var(--a-2),var(--a));color:#fff;box-shadow:0 1px 1px rgba(255,255,255,.4) inset,0 6px 16px rgba(var(--a-rgb),.3)}
 .btn.solid:hover:not(:disabled){background:linear-gradient(135deg,var(--a),#3a68cf);box-shadow:0 1px 1px rgba(255,255,255,.4) inset,0 10px 22px rgba(var(--a-rgb),.4)}
 
+/* 计分板：导播判定胜负后加分，独立于 BP 流程 */
+.score-toolbar{position:static;margin:0 auto 0;width:max-content;gap:6px}
+.score-label{font-size:12px;color:var(--ink-3);letter-spacing:.1em;padding-right:4px}
+.score-now{font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;padding:0 10px;letter-spacing:.06em}
+.btn.score-a{color:var(--a)}
+.btn.score-a:hover:not(:disabled){background:rgba(var(--a-rgb),.22);color:var(--a-2)}
+.btn.score-b{color:var(--b)}
+.btn.score-b:hover:not(:disabled){background:rgba(var(--b-rgb),.22);color:var(--b-2)}
+
 /* ---------- 选择池（选手端） ---------- */
 .pool{margin-top:28px;border-radius:var(--r-xl);padding:26px 28px 32px}
 .pool-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}

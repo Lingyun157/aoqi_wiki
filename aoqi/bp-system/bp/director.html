@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP · 导播</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="app" v-cloak class="page">
@@ -135,6 +135,16 @@
     </div>
   </section>
 
+  <section class="toolbar score-toolbar">
+    <span class="score-label">计分板</span>
+    <button class="btn score-a" @click="control('scoreA')">A 方 +1</button>
+    <button class="btn score-a ghost" @click="control('scoreMinusA')">A 方 −1</button>
+    <span class="score-now">A {{ (state.score && state.score.A) || 0 }} : {{ (state.score && state.score.B) || 0 }} B</span>
+    <button class="btn score-b" @click="control('scoreB')">B 方 +1</button>
+    <button class="btn score-b ghost" @click="control('scoreMinusB')">B 方 −1</button>
+    <button class="btn" @click="control('scoreReset')">比分归零</button>
+  </section>
+
   <section class="toolbar">
     <button class="btn solid" :disabled="state.phase !== 'idle'" @click="control('start')">开始</button>
     <button class="btn" :disabled="!canPause" @click="control(running ? 'pause' : 'resume')">{{ running ? '暂停' : '继续' }}</button>
@@ -164,8 +174,8 @@
 <script src="vendor/vue.global.prod.js"></script>
 <script src="../data/pool.js?v=b031be46"></script>
 <script src="categories.js?v=6"></script>
-<script src="rules.js?v=6"></script>
-<script src="common.js?v=6"></script>
-<script src="director.js?v=6"></script>
+<script src="rules.js?v=7"></script>
+<script src="common.js?v=7"></script>
+<script src="director.js?v=7"></script>
 </body>
 </html>
