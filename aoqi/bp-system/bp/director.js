@@ -29,9 +29,29 @@
       const clockText = computed(() => BP.fmtClock(clockSec.value));
       const turn = computed(() => R.currentTurn(state.value));
       function icon(c) { return c && c.icon ? '../assets/icons/' + c.icon : ''; }
-      function isHot(side, index) {
+      // 当前回合当前槽位高亮：turn.op.slot 与 side/action 匹配
+      function isHot(side, action, slot) {
         const t = turn.value;
-        return !!t && t.side === side && t.action === 'pick' && index === state.value.pick[side].length;
+        return !!t && t.side === side && t.action === action && !!t.op && t.op.slot === slot;
+      }
+      // 三类槽位分组（扁平数组下标：龙尊0/1，通灵2，其他3/4/5/6）
+      const pickGroups = [
+        { key: 'dragon', label: '龙尊', slots: [0, 1] },
+        { key: 'spirit', label: '通灵', slots: [2] },
+        { key: 'other', label: '其他', slots: [3, 4, 5, 6] }
+      ];
+      const banGroups = [
+        { key: 'dragon', label: '龙尊', slots: [0, 1] },
+        { key: 'spirit', label: '通灵', slots: [2] },
+        { key: 'other', label: '其他', slots: [3, 4, 5] }
+      ];
+      function arrCount(arr) { return (arr || []).filter(x => x != null).length; }
+      function pickCount(side) { return arrCount(state.value.pick[side]); }
+      function banCount(side) { return arrCount(state.value.ban[side]); }
+      // 回合/步骤文案
+      function opText(t) {
+        if (!t) return '';
+        return (t.side === 'A' ? '左' : '右') + '方' + (t.action === 'ban' ? '禁用' : '选择') + ' ' + (t.op ? R.slotLabel(t.op.cat, t.op.slot) : '');
       }
       // 席位实时状态：SSE 与轮询都会刷新 room，这里只做读取
       const joined = computed(() => {
@@ -60,7 +80,7 @@
         if (p === 'deploy') return '布阵中';
         const t = turn.value;
         if (!t) return '';
-        return t.side + ' 方' + (t.action === 'ban' ? '禁用' : '选择') + ' · ' + (state.value.step + 1) + ' / 24';
+        return opText(t) + ' · 回合 ' + (state.value.step + 1) + ' / 17';
       });
       const phaseLabel = computed(() => {
         const p = state.value.phase;
@@ -81,7 +101,7 @@
         const p = state.value.phase;
         if (p === 'idle' || p === 'done') return '';
         if (p === 'deploy') return '布阵 · 120s';
-        return (state.value.step + 1) + ' / 24';
+        return '回合 ' + (state.value.step + 1) + ' / 17';
       });
       const feed = computed(() => state.value.log.slice(-12).reverse().map(l => {
         const d = new Date(l.t);
@@ -222,7 +242,8 @@
         state, room, keys, clockSec, toast, joined, turn,
         running, canAct, canPause, isDeploy, urgent, clockText, statusText, feed,
         phaseLabel, acting, stepText,
-        at, icon, meta: BP.meta, isHot, control, inviteUrl, playerBase, copyInvite, seatText, isOnline,
+        at, icon, meta: BP.meta, isHot, pickGroups, banGroups, pickCount, banCount, opText,
+        control, inviteUrl, playerBase, copyInvite, seatText, isOnline,
         liveUrl, copyLive, openLive
       };
     }

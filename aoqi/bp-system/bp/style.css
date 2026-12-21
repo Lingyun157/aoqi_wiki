@@ -406,6 +406,29 @@ body::after{
   50%{box-shadow:0 0 0 2px var(--b),0 0 0 8px rgba(var(--b-rgb),.16),0 14px 32px rgba(var(--b-rgb),.30)}
 }
 
+/* ---------- 新规则：龙尊/通灵/其他 三类槽位分组 ---------- */
+.pick-groups{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.pick-group{display:flex;align-items:center;gap:12px}
+.pick-group .group-label{flex:0 0 34px;font-size:11px;color:var(--ink-3);letter-spacing:.06em;text-align:right}
+.pick-group .pick-grid{flex:1;margin-top:0;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.group-label{font-size:11px;color:var(--ink-3);letter-spacing:.06em}
+.ban-group{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin-top:6px}
+.ban-group .group-label{flex:0 0 34px;text-align:right}
+.ban-group .ban-box{flex:1;justify-content:flex-start;margin-top:0}
+
+/* 选手端：紧凑三类槽位 */
+.mini-groups{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mini-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mini-label{flex:0 0 34px;font-size:11px;color:var(--ink-3);text-align:right}
+.mini-group .pet{width:52px}
+
+/* 选手端：当前类别提示与跳过 */
+.pool-cat{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--hair)}
+.pool-cat-tag{font-size:13px;font-weight:600;color:var(--a);padding:3px 10px;border-radius:8px;background:rgba(var(--a-rgb),.1)}
+.pool-cat-hint{font-size:13px;color:var(--ink-2);flex:1}
+.skip-btn{font-size:12px;padding:6px 14px;border-radius:9px;border:1px solid var(--hair);background:rgba(255,255,255,.8);color:var(--ink);cursor:pointer;transition:background .2s}
+.skip-btn:hover{background:rgba(var(--b-rgb),.12);border-color:rgba(var(--b-rgb),.4)}
+
 @media(max-width:1080px){
   .page{padding:32px 20px 100px}
   .topbar{padding:24px 22px 20px}

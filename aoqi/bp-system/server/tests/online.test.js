@@ -77,10 +77,12 @@ async function call(port, method, urlPath, body) {
   assert.notStrictEqual(takeover.json.token, aToken);
   ok('席位长时间无活动后允许接管');
 
-  // 用新令牌可正常操作
+  // 用新令牌可正常操作（回合1为 ban 龙尊，需从龙尊池取 ID）
   const newAToken = takeover.json.token;
+  const { POOLS } = require('../server.js');
+  const dragonId = [...POOLS.dragon][0];
   await call(port, 'POST', '/api/room/' + code + '/control', { token: dToken, cmd: 'start' });
-  const act = await call(port, 'POST', '/api/room/' + code + '/action', { token: newAToken, type: 'ban', id: 6481 });
+  const act = await call(port, 'POST', '/api/room/' + code + '/action', { token: newAToken, type: 'ban', id: dragonId });
   assert.strictEqual(act.status, 200);
   ok('接管席位后操作生效');
 

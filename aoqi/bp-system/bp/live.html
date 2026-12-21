@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP · 直播</title>
-<link rel="stylesheet" href="live.css?v=12">
+<link rel="stylesheet" href="live.css?v=14">
 </head>
 <body>
 <div id="app" v-cloak class="live">
@@ -32,25 +32,29 @@
       <div class="camp side-a" :class="{acting: acting === 'A'}">
         <div class="camp-head">
           <span class="camp-name">A 方 · 选择</span>
-          <span class="camp-count">{{ state.pick.A.length }} / 7</span>
+          <span class="camp-count">{{ pickCount('A') }} / 7</span>
         </div>
         <div class="pick-grid">
-          <div class="pick-cell" v-for="i in 7" :key="'pa' + i"
-               :class="{filled: at(state.pick.A, i - 1), hot: isHot('A', i - 1)}"
-               :style="cardStyle(at(state.pick.A, i - 1))">
+          <div class="pick-cell" v-for="slot in 7" :key="'pa' + slot"
+               :class="{filled: at(state.pick.A, slot - 1), hot: isHot('A','pick',slot - 1)}"
+               :style="cardStyle(at(state.pick.A, slot - 1))">
             <div class="pick-portrait">
-              <template v-if="at(state.pick.A, i - 1)">
-                <img :src="portrait(at(state.pick.A, i - 1))">
+              <template v-if="at(state.pick.A, slot - 1)">
+                <img :src="portrait(at(state.pick.A, slot - 1))">
                 <span class="portrait-glow"></span>
               </template>
             </div>
+            <span class="slot-tag">{{ slotLabel(slot - 1) }}</span>
           </div>
         </div>
-        <div class="ban-label"><span>禁用</span><span>{{ state.ban.A.length }} / 5</span></div>
-        <div class="ban-box">
-          <div class="ban-cell" v-for="i in 5" :key="'ba' + i" :class="{filled: at(state.ban.A, i - 1)}">
-            <img v-if="at(state.ban.A, i - 1)" :src="icon(at(state.ban.A, i - 1))">
-            <img class="ban-lock" v-if="at(state.ban.A, i - 1)" src="../assets/ban-lock.svg?v=1">
+        <div class="ban-label"><span>禁用</span><span>{{ banCount('A') }} / 6</span></div>
+        <div class="ban-group" v-for="g in banGroups" :key="'bag' + g.key">
+          <span class="group-label">{{ g.label }}</span>
+          <div class="ban-box">
+            <div class="ban-cell" v-for="slot in g.slots" :key="'ba' + slot" :class="{filled: at(state.ban.A, slot)}">
+              <img v-if="at(state.ban.A, slot)" :src="icon(at(state.ban.A, slot))">
+              <img class="ban-lock" v-if="at(state.ban.A, slot)" src="../assets/ban-lock.svg?v=1">
+            </div>
           </div>
         </div>
       </div>
@@ -58,25 +62,29 @@
       <div class="camp side-b" :class="{acting: acting === 'B'}">
         <div class="camp-head">
           <span class="camp-name">B 方 · 选择</span>
-          <span class="camp-count">{{ state.pick.B.length }} / 7</span>
+          <span class="camp-count">{{ pickCount('B') }} / 7</span>
         </div>
         <div class="pick-grid">
-          <div class="pick-cell" v-for="i in 7" :key="'pb' + i"
-               :class="{filled: at(state.pick.B, i - 1), hot: isHot('B', i - 1)}"
-               :style="cardStyle(at(state.pick.B, i - 1))">
+          <div class="pick-cell" v-for="slot in 7" :key="'pb' + slot"
+               :class="{filled: at(state.pick.B, slot - 1), hot: isHot('B','pick',slot - 1)}"
+               :style="cardStyle(at(state.pick.B, slot - 1))">
             <div class="pick-portrait">
-              <template v-if="at(state.pick.B, i - 1)">
-                <img :src="portrait(at(state.pick.B, i - 1))">
+              <template v-if="at(state.pick.B, slot - 1)">
+                <img :src="portrait(at(state.pick.B, slot - 1))">
                 <span class="portrait-glow"></span>
               </template>
             </div>
+            <span class="slot-tag">{{ slotLabel(slot - 1) }}</span>
           </div>
         </div>
-        <div class="ban-label"><span>禁用</span><span>{{ state.ban.B.length }} / 5</span></div>
-        <div class="ban-box">
-          <div class="ban-cell" v-for="i in 5" :key="'bb' + i" :class="{filled: at(state.ban.B, i - 1)}">
-            <img v-if="at(state.ban.B, i - 1)" :src="icon(at(state.ban.B, i - 1))">
-            <img class="ban-lock" v-if="at(state.ban.B, i - 1)" src="../assets/ban-lock.svg?v=1">
+        <div class="ban-label"><span>禁用</span><span>{{ banCount('B') }} / 6</span></div>
+        <div class="ban-group" v-for="g in banGroups" :key="'bbg' + g.key">
+          <span class="group-label">{{ g.label }}</span>
+          <div class="ban-box">
+            <div class="ban-cell" v-for="slot in g.slots" :key="'bb' + slot" :class="{filled: at(state.ban.B, slot)}">
+              <img v-if="at(state.ban.B, slot)" :src="icon(at(state.ban.B, slot))">
+              <img class="ban-lock" v-if="at(state.ban.B, slot)" src="../assets/ban-lock.svg?v=1">
+            </div>
           </div>
         </div>
       </div>
@@ -95,8 +103,9 @@
 
 <script src="vendor/vue.global.prod.js"></script>
 <script src="../data/pool.js?v=b031be46"></script>
-<script src="rules.js?v=3"></script>
-<script src="common.js?v=3"></script>
-<script src="live.js?v=3"></script>
+<script src="categories.js?v=5"></script>
+<script src="rules.js?v=5"></script>
+<script src="common.js?v=5"></script>
+<script src="live.js?v=5"></script>
 </body>
 </html>

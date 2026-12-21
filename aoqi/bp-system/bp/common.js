@@ -3,8 +3,15 @@
   'use strict';
 
   const R = window.BPRules;
+  const C = window.BPCategories;
   const POOL = window.BP_POOL.characters;
   const CHAR = Object.fromEntries(POOL.map(c => [c.id, c]));
+  // 三池：龙尊 / 通灵 / 其他，供选择池按当前步骤类别过滤
+  const POOLS = C.buildPools(POOL);
+  const CAT_OF = id => {
+    const c = CHAR[id];
+    return c ? C.categoryOf(c) : 'other';
+  };
   const ICON_BASE = '../assets/icons/';
   const PORTRAIT_BASE = '../assets/portraits/';
 
@@ -40,7 +47,7 @@
   function joinByRoom(code, side, token) { return request('POST', '/api/joinByRoom', { code, side, token: token || '' }); }
   function roomInfo() { return request('GET', '/api/info'); }
   function sendControl(code, token, cmd) { return request('POST', '/api/room/' + code + '/control', { token, cmd }); }
-  function sendAction(code, token, type, id) { return request('POST', '/api/room/' + code + '/action', { token, type, id }); }
+  function sendAction(code, token, type, id) { return request('POST', '/api/room/' + code + '/action', { token, type, id: id == null ? null : id }); }
   function sendDeploy(code, token, id, index) { return request('POST', '/api/room/' + code + '/deploy', { token, id, index }); }
 
   /* 实时通道：SSE 推送 + 断线自动重连 + 兜底轮询 */
@@ -138,7 +145,7 @@
   };
 
   window.BP = {
-    R, POOL, CHAR,
+    R, C, POOL, CHAR, POOLS, CAT_OF,
     createRoom, joinRoom, joinByRoom, roomInfo, sendControl, sendAction, sendDeploy, connect,
     fmtClock, makeClock, meta, hasSpecial, SPECIAL_TABS, petCard,
     PORTRAIT_BASE, ELEMENT_COLORS, elColor, portrait

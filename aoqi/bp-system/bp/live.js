@@ -40,7 +40,7 @@
         const p = state.value.phase;
         if (p === 'idle' || p === 'done') return '';
         if (p === 'deploy') return '布阵 · 120s';
-        return (state.value.step + 1) + ' / 24';
+        return '回合 ' + (state.value.step + 1) + ' / 17';
       });
 
       function at(arr, i) {
@@ -56,9 +56,26 @@
         const col = elColor(c);
         return { '--el-main': col.main, '--el-light': col.light, '--el-rgb': col.rgb };
       }
-      function isHot(side, index) {
+      function isHot(side, action, slot) {
         const t = turn.value;
-        return !!t && t.side === side && t.action === 'pick' && index === state.value.pick[side].length;
+        return !!t && t.side === side && t.action === action && !!t.op && t.op.slot === slot;
+      }
+      const pickGroups = [
+        { key: 'dragon', label: '龙尊', slots: [0, 1] },
+        { key: 'spirit', label: '通灵', slots: [2] },
+        { key: 'other', label: '其他', slots: [3, 4, 5, 6] }
+      ];
+      const banGroups = [
+        { key: 'dragon', label: '龙尊', slots: [0, 1] },
+        { key: 'spirit', label: '通灵', slots: [2] },
+        { key: 'other', label: '其他', slots: [3, 4, 5] }
+      ];
+      function arrCount(arr) { return (arr || []).filter(x => x != null).length; }
+      function pickCount(side) { return arrCount(state.value.pick[side]); }
+      function banCount(side) { return arrCount(state.value.ban[side]); }
+      // 扁平槽位下标 → 类别名（0/1龙尊 2通灵 3/4/5/6其他）
+      function slotLabel(slot) {
+        return slot < 2 ? '龙尊' : slot === 2 ? '通灵' : '其他';
       }
       function apply(data) {
         if (!data || !data.state) return;
@@ -110,6 +127,7 @@
       return {
         state, connected, roomInput, gateMsg, turn,
         running, urgent, clockText, phaseLabel, acting, stepText,
+        pickGroups, banGroups, pickCount, banCount, slotLabel,
         at, icon, meta: BP.meta, isHot, enter, portrait, elColor, cardStyle
       };
     }

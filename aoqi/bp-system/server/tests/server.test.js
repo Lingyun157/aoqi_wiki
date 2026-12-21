@@ -116,26 +116,32 @@ function openStream(port, urlPath) {
   assert.strictEqual(wrongTurn.status, 400);
   ok('非己方回合操作被拒绝');
 
-  // 10. 正常 ban/pick 全流程（走完 24 步）
+  // 10. 正常 ban/pick 全流程（走完 17 回合 / 26 个原子操作，三池隔离）
   const pool = require('../../data/characters.json');
-  let nextId = 0;
+  const C = require('../../bp/categories.js');
+  const { POOLS } = require('../server.js');
+  const byCat = { dragon: [...POOLS.dragon], spirit: [...POOLS.spirit], other: [...POOLS.other] };
+  const cursor = { dragon: 0, spirit: 0, other: 0 };
   const order = require('../../bp/rules.js').ORDER;
-  for (let i = 0; i < order.length; i++) {
-    const turn = order[i];
+  for (const turn of order) {
     const tok = turn.side === 'A' ? aToken : bToken;
-    while (nextId < pool.length) {
-      const id = pool[nextId].id;
-      const res = await call(pPort, 'POST', '/api/room/' + code + '/action', { token: tok, type: turn.action, id });
-      nextId++;
-      if (res.status === 200) break;
-      if (res.status !== 400) throw new Error('意外状态 ' + res.status);
+    for (const op of turn.ops) {
+      const arr = byCat[op.cat];
+      let done = false;
+      while (cursor[op.cat] < arr.length) {
+        const id = arr[cursor[op.cat]++];
+        const res = await call(pPort, 'POST', '/api/room/' + code + '/action', { token: tok, type: turn.action, id });
+        if (res.status === 200) { done = true; break; }
+        if (res.status !== 400) throw new Error('意外状态 ' + res.status);
+      }
+      assert.ok(done, '类别 ' + op.cat + ' 无可用精灵');
     }
   }
   const afterBp = await call(dPort, 'GET', '/api/room/' + code + '/state?token=' + dToken);
   assert.strictEqual(afterBp.json.state.phase, 'deploy');
-  assert.strictEqual(afterBp.json.state.pick.A.length, 7);
-  assert.strictEqual(afterBp.json.state.pick.B.length, 7);
-  ok('24 步 BP 走完自动进入布阵阶段');
+  assert.strictEqual(afterBp.json.state.pick.A.filter(x => x != null).length, 7);
+  assert.strictEqual(afterBp.json.state.pick.B.filter(x => x != null).length, 7);
+  ok('17 回合 BP 走完自动进入布阵阶段');
 
   // 11. 布阵：不能放对方精灵
   const wrongPet = await call(pPort, 'POST', '/api/room/' + code + '/deploy', {

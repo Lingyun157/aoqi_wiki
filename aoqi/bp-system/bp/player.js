@@ -39,6 +39,11 @@
         const t = turn.value;
         return !!t && t.side === side.value;
       });
+      const opText = computed(() => {
+        const t = turn.value;
+        if (!t || !t.op) return '';
+        return (t.side === 'A' ? '左' : '右') + '方' + (t.action === 'ban' ? '禁用' : '选择') + ' ' + R.slotLabel(t.op.cat, t.op.slot);
+      });
       const statusText = computed(() => {
         const p = state.value.phase;
         if (p === 'idle') return '等待导播开始';
@@ -46,26 +51,48 @@
         if (p === 'deploy') return '布阵中';
         const t = turn.value;
         if (!t) return '';
-        if (t.side === side.value) return '轮到你' + (t.action === 'ban' ? '禁用' : '选择');
-        return '等待 ' + t.side + ' 方';
+        if (t.side === side.value) return '轮到你 · ' + opText.value + '（回合 ' + (state.value.step + 1) + '/17）';
+        return '等待 · ' + opText.value;
       });
       const elements = computed(() => [...new Set(BP.POOL.map(c => c.element).filter(Boolean))].sort());
+      // 当前回合类别：选择池只显示对应类别的精灵（三池隔离）
+      const cat = computed(() => {
+        const t = turn.value;
+        return t && t.op ? t.op.cat : null;
+      });
+      const catLabel = computed(() => cat.value ? (BP.C.CAT_LABEL[cat.value] || '') : '');
+      const canSkip = computed(() => myTurn.value && !!cat.value && ['dragon','spirit'].includes(cat.value) && turn.value.action === 'pick');
       const filtered = computed(() => {
         const q = query.value.trim().toLowerCase();
         const el = element.value;
         const sp = specialTab.value;
-        return BP.POOL.filter(c =>
-          (!q || c.displayName.toLowerCase().includes(q) || String(c.element || '').toLowerCase().includes(q)) &&
-          (!el || c.element === el) &&
-          (!sp || BP.hasSpecial(c, sp))
+        const c = cat.value;
+        return BP.POOL.filter(p =>
+          (!c || BP.CAT_OF(p.id) === c) &&
+          (!q || p.displayName.toLowerCase().includes(q) || String(p.element || '').toLowerCase().includes(q)) &&
+          (!el || p.element === el) &&
+          (!sp || BP.hasSpecial(p, sp))
         ).reverse();
       });
-      const bench = computed(() => state.value.pick[side.value].filter(id => !state.value.deploy[side.value].includes(id)));
+      const bench = computed(() => state.value.pick[side.value].filter(id => id != null && !state.value.deploy[side.value].includes(id)));
 
       function at(arr, i) {
         const id = arr[i];
         return id != null ? BP.CHAR[id] : null;
       }
+      const pickGroups = [
+        { key: 'dragon', label: '龙尊', slots: [0, 1] },
+        { key: 'spirit', label: '通灵', slots: [2] },
+        { key: 'other', label: '其他', slots: [3, 4, 5, 6] }
+      ];
+      const banGroups = [
+        { key: 'dragon', label: '龙尊', slots: [0, 1] },
+        { key: 'spirit', label: '通灵', slots: [2] },
+        { key: 'other', label: '其他', slots: [3, 4, 5] }
+      ];
+      function arrCount(arr) { return (arr || []).filter(x => x != null).length; }
+      function pickCount(side) { return arrCount(state.value.pick[side]); }
+      function banCount(side) { return arrCount(state.value.ban[side]); }
 
       function say(msg) {
         toast.value = msg;
@@ -105,8 +132,20 @@
         const t = turn.value;
         if (!t) return say('当前不在 BP 阶段');
         if (t.side !== side.value) return say('还没轮到你');
+        if (t.op && BP.CAT_OF(c.id) !== t.op.cat) return say('当前只能' + (t.op.cat === 'dragon' ? '龙尊' : t.op.cat === 'spirit' ? '通灵' : '其他') + '精灵');
         try {
           apply(await BP.sendAction(code.value, token.value, t.action, c.id));
+        } catch (e) {
+          say(e.message);
+        }
+      }
+
+      // 跳过龙尊/通灵选择位：后续同类选择位自动跳过
+      async function skip() {
+        const t = turn.value;
+        if (!t || t.side !== side.value || t.action !== 'pick') return;
+        try {
+          apply(await BP.sendAction(code.value, token.value, t.action, null));
         } catch (e) {
           say(e.message);
         }
@@ -195,7 +234,8 @@
       return {
         BP, joined, roomInput, gateMsg, state, side, opp, roomCode, query, element, specialTab, selected, overCell, toast,
         running, isDeploy, urgent, clockText, statusText, myTurn, used, elements, filtered, bench, specialTabs: BP.SPECIAL_TABS,
-        at, enter, pick, onDrag, drop, tapCell
+        cat, catLabel, canSkip, opText, pickGroups, banGroups, pickCount, banCount,
+        at, enter, pick, skip, onDrag, drop, tapCell
       };
     }
   }).component('pet-card', BP.petCard).mount('#app');

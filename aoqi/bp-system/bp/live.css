@@ -123,7 +123,7 @@ body::after{
 
 /* 7 宫格竖版半身像卡：纯图，无文字标注；底部光带按属性着色 */
 .pick-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:18px}
-.pick-cell{min-width:0;transition:transform .3s var(--ease)}
+.pick-cell{position:relative;min-width:0;transition:transform .3s var(--ease)}
 .pick-portrait{
   position:relative;width:100%;aspect-ratio:200/560;border-radius:14px;overflow:hidden;
   background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(150,170,220,.10));
@@ -214,6 +214,14 @@ body::after{
   0%,100%{box-shadow:0 0 0 2px var(--b),0 0 0 6px rgba(var(--b-rgb),.13),0 12px 26px rgba(var(--b-rgb),.24)}
   50%{box-shadow:0 0 0 2px var(--b),0 0 0 8px rgba(var(--b-rgb),.18),0 14px 32px rgba(var(--b-rgb),.34)}
 }
+
+/* 新规则：槽位类别角标 + 禁用位分组标签 */
+.slot-tag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:3;font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.92);background:rgba(8,14,32,.55);padding:2px 7px;border-radius:6px;pointer-events:none;opacity:.9}
+.pick-cell:not(.filled) .slot-tag{opacity:.45}
+.group-label{font-size:11px;color:var(--ink-3);letter-spacing:.06em}
+.ban-group{position:relative;z-index:1;display:flex;align-items:center;gap:8px;margin-top:4px}
+.ban-group .group-label{flex:0 0 26px;text-align:right}
+.ban-group .ban-box{flex:1;justify-content:flex-start;margin-top:0}
 
 @media(max-width:900px){
   .live{padding:14px;align-items:flex-start}

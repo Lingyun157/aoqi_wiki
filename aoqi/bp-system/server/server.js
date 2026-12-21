@@ -17,6 +17,7 @@ const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
 const R = require('../bp/rules.js');
+const C = require('../bp/categories.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIRECTOR_PORT = Number(process.env.BP_DIRECTOR_PORT || 8765);
@@ -28,6 +29,8 @@ const TUNNEL_FILE = path.join(ROOT, 'data', 'tunnel.json');
 
 const pool = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'characters.json'), 'utf8'));
 const POOL_IDS = new Set(pool.map(c => c.id));
+// 三池：龙尊 / 通灵 / 其他，BP 按步骤类别校验
+const POOLS = C.buildPools(pool);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -130,8 +133,10 @@ function tick() {
     if (s.timer && s.timer.running && now >= s.timer.deadline) {
       let cur = s;
       if (s.phase === 'ban' || s.phase === 'pick') {
-        while (R.currentTurn(cur)) {
-          const r = R.autoAction(cur, now, POOL_IDS, Math.random);
+        // 超时：连续补完所有剩余回合（无人操作时瞬间走完，避免反复等 60s）
+        let guard = 0;
+        while (R.currentTurn(cur) && guard++ < 100) {
+          const r = R.autoAction(cur, now, POOLS, Math.random);
           if (!r.ok) break;
           cur = r.state;
         }
@@ -159,7 +164,7 @@ function applyControl(room, cmd, now) {
   if (cmd === 'reset') return R.reset(s, now);
   if (cmd === 'skip') {
     if (s.phase !== 'ban' && s.phase !== 'pick') return { ok: false, error: '当前不在 BP 阶段' };
-    return R.handleTimeout(s, now, POOL_IDS, Math.random);
+    return R.handleTimeout(s, now, POOLS, Math.random);
   }
   if (cmd === 'toDeploy') {
     if (s.phase !== 'ban' && s.phase !== 'pick') return { ok: false, error: '当前不在 BP 阶段' };
@@ -380,7 +385,7 @@ async function handleApi(req, res, url) {
   if (action === 'action' || action === 'deploy') {
     if (who.role !== 'player') return sendJSON(res, 403, { error: '只有选手可以操作' });
     const result = action === 'action'
-      ? R.applyAction(room.state, who.side, body.type, body.id, now, POOL_IDS)
+      ? R.applyAction(room.state, who.side, body.type, body.id, now, POOLS)
       : R.placeDeploy(room.state, who.side, body.id, body.index, now);
     if (!result.ok) return sendJSON(res, 400, { error: result.error });
     room.state = result.state;
@@ -449,4 +454,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer, rooms, snapshot, applyControl, POOL_IDS, ticker, tunnelUrl, ONLINE_PORT };
+module.exports = { createServer, rooms, snapshot, applyControl, POOL_IDS, POOLS, ticker, tunnelUrl, ONLINE_PORT };
