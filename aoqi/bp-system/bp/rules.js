@@ -194,48 +194,34 @@
     return { ok: true, state: next };
   }
 
-  function pickAutoId(s, pool, rand) {
-    const used = usedIds(s);
-    const cands = [...(pool || [])].filter(id => !used.has(Number(id)));
-    if (!cands.length) return null;
-    const r = typeof rand === 'function' ? rand() : 0.5;
-    return cands[Math.min(cands.length - 1, Math.floor(r * cands.length))];
-  }
-
-  /* 超时：把当前回合剩余的所有原子操作自动完成，再进入下一回合 */
-  function autoAction(s, now, pools, rand) {
+  /* 超时：当前回合剩余的原子操作全部直接不选/不禁用（留空），
+   * 绝不自动从卡池挑精灵，随后推进到下一回合并重新计时。 */
+  function applyTimeout(s, now) {
     const turn = currentTurn(s);
     if (!turn) return { ok: false, state: s };
     let cur = clone(s);
-    while (true) {
+    const remaining = turn.ops.length - turn.opIndex;
+    const who = turn.side === 'A' ? '左' : '右';
+    const verb = turn.action === 'ban' ? '禁用' : '选择';
+    for (let i = 0; i < remaining; i++) {
       const t = currentTurn(cur);
       if (!t || t.step !== turn.step) break;
       const op = t.op;
-      const skipPick = t.action === 'pick' && (op.cat === 'dragon' || op.cat === 'spirit') && cur.skipped[t.side][op.cat];
-      const id = skipPick ? null : pickAutoId(cur, catPool(pools, op.cat), rand);
-      const res = applyAction(cur, t.side, t.action, id, now, pools);
-      if (!res.ok) {
-        // 该池已空，按跳过多选一步，避免卡死
-        if (t.action === 'pick' && (op.cat === 'dragon' || op.cat === 'spirit')) {
-          const skipRes = applyAction(cur, t.side, t.action, null, now, pools);
-          if (!skipRes.ok) break;
-          cur = skipRes.state;
-          continue;
-        }
-        break;
-      }
-      cur = res.state;
-      cur.log.push({ t: now, text: '超时自动完成 ' + opLabel(op) });
+      cur[t.action][t.side][op.slot] = null;
+      cur.log.push({ t: now, text: who + '方超时未' + verb + ' ' + opLabel(op) });
+      advanceOne(cur, now, '');
     }
-    if (cur === s) return { ok: false, state: s };
     cur.version++;
     cur.updatedAt = now;
     return { ok: true, state: cur };
   }
 
+  // 兼容旧调用名：导播跳过 / 强制进入布阵同样按「不选」处理
+  function autoAction(s, now) { return applyTimeout(s, now); }
+
   function handleTimeout(s, now, pools, rand) {
     if (!s.timer.running) return { ok: false, state: s };
-    if (s.phase === 'ban' || s.phase === 'pick') return autoAction(s, now, pools, rand);
+    if (s.phase === 'ban' || s.phase === 'pick') return applyTimeout(s, now);
     if (s.phase === 'deploy') return autoDeploy(s, now);
     return { ok: false, state: s };
   }
@@ -334,7 +320,7 @@
   return {
     ORDER, STEP_DURATION, DEPLOY_DURATION, BAN_SLOTS, PICK_SLOTS, SLOT_LABEL, slotLabel,
     initialState, start, reset, currentTurn, usedIds, isUsed, applyAction,
-    autoAction, autoDeploy, handleTimeout, deployReady, placeDeploy,
+    applyTimeout, autoAction, autoDeploy, handleTimeout, deployReady, placeDeploy,
     remaining, pause, resume, score, scoreReset, clone
   };
 });

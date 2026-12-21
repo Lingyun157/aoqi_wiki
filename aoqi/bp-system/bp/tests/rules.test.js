@@ -199,15 +199,27 @@ assert.strictEqual(rr.ok,true);
 assert.strictEqual(rr.state.deploy.A[0],null);
 assert.strictEqual(rr.state.deploy.A[8],s7.pick.A.filter(x=>x!=null)[0]);
 
-// 超时：自动完成当前回合（含2个op的回合）
+// 超时：当前回合直接不选/不禁用（留空），而不是自动从卡池挑精灵
 let s8 = R.start(R.initialState(), now).state;
 s8 = R.applyAction(s8,'A','ban',1001,now,pools).state; // 回合1完成 → step=1（B ban 2个龙尊）
 assert.strictEqual(s8.step,1);
 const seed = 0.42;
 const to = R.handleTimeout(s8, now, pools, ()=>seed);
 assert.strictEqual(to.ok,true);
-assert.strictEqual(to.state.step,2,'超时应完成B回合2个op并进入step2');
-assert.strictEqual(to.state.ban.B.filter(x=>x!=null).length,2);
+assert.strictEqual(to.state.step,2,'超时应推进B回合2个op并进入step2');
+assert.strictEqual(to.state.ban.B.filter(x=>x!=null).length,0,'超时禁用位应留空，不自动选择');
+assert.deepStrictEqual(to.state.ban.B,[null,null,null,null,null,null]);
+// 连续超时直至 BP 结束：全程不应自动填入任何 ban/pick
+let s8b = R.start(R.initialState(), now).state;
+let guard = 0;
+while (R.currentTurn(s8b) && guard++ < 30) {
+  const r = R.handleTimeout(s8b, now, pools, ()=>seed);
+  assert(r.ok, r.error);
+  s8b = r.state;
+}
+assert.strictEqual(s8b.phase,'deploy');
+assert.strictEqual(s8b.ban.A.filter(x=>x!=null).length + s8b.ban.B.filter(x=>x!=null).length, 0);
+assert.strictEqual(s8b.pick.A.filter(x=>x!=null).length + s8b.pick.B.filter(x=>x!=null).length, 0);
 
 // 自动布阵
 let s9 = R.start(R.initialState(), now).state;

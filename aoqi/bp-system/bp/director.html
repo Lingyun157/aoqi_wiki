@@ -146,7 +146,9 @@
   </section>
 
   <section class="toolbar">
-    <button class="btn solid" :disabled="state.phase !== 'idle'" @click="control('start')">开始</button>
+    <button class="btn solid" :disabled="state.phase !== 'idle' || !bothReady"
+            :title="bothReady ? '开始 BP' : '需 A、B 两位选手都在线就位后才能开始'"
+            @click="control('start')">开始</button>
     <button class="btn" :disabled="!canPause" @click="control(running ? 'pause' : 'resume')">{{ running ? '暂停' : '继续' }}</button>
     <button class="btn" :disabled="!canAct" @click="control('skip')">跳过</button>
     <button class="btn" :disabled="!canAct" @click="control('toDeploy')">布阵</button>
@@ -174,8 +176,8 @@
 <script src="vendor/vue.global.prod.js"></script>
 <script src="../data/pool.js?v=b031be46"></script>
 <script src="categories.js?v=6"></script>
-<script src="rules.js?v=7"></script>
+<script src="rules.js?v=8"></script>
 <script src="common.js?v=7"></script>
-<script src="director.js?v=7"></script>
+<script src="director.js?v=8"></script>
 </body>
 </html>

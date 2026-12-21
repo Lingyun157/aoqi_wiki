@@ -19,7 +19,7 @@
 
       const running = computed(() => !!state.value.timer && state.value.timer.running);
       const urgent = computed(() => running.value && clockSec.value <= 20);
-      const clockText = computed(() => BP.fmtClock(clockSec.value));
+      const clockText = computed(() => state.value.phase === 'done' ? '00:00' : BP.fmtClock(clockSec.value));
       const turn = computed(() => R.currentTurn(state.value));
       const phaseLabel = computed(() => {
         const p = state.value.phase;
@@ -130,7 +130,7 @@
       return {
         state, connected, roomInput, gateMsg, turn,
         running, urgent, clockText, phaseLabel, acting, stepText,
-        pickGroups, banGroups, pickCount, banCount, slotLabel, scoreA, scoreB,
+        pickGroups, banGroups, pickCount, banCount, arrCount, slotLabel, scoreA, scoreB,
         at, icon, meta: BP.meta, isHot, enter, portrait, elColor, cardStyle
       };
     }

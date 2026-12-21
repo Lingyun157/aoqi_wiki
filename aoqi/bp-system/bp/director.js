@@ -62,6 +62,8 @@
         const o = (room.value && room.value.online) || {};
         return !!o[side];
       }
+      // 双方选手都已加入并在线连接时，导播才允许开始
+      const bothReady = computed(() => joined.value.A && joined.value.B && isOnline('A') && isOnline('B'));
       function seatText(side) {
         if (isOnline(side)) return '已加入';
         if (joined.value[side]) return '已离开';
@@ -74,6 +76,7 @@
           if (!j.A && !j.B) return '等待两位选手加入';
           if (!j.A) return 'A 方尚未加入 · B 方已就位';
           if (!j.B) return 'B 方尚未加入 · A 方已就位';
+          if (!isOnline('A') || !isOnline('B')) return '选手未在线 · 等待连接后开始';
           return '双方已就位 · 等待开始';
         }
         if (p === 'done') return 'BP 已结束';
@@ -240,7 +243,7 @@
 
       return {
         state, room, keys, clockSec, toast, joined, turn,
-        running, canAct, canPause, isDeploy, urgent, clockText, statusText, feed,
+        running, canAct, canPause, isDeploy, bothReady, urgent, clockText, statusText, feed,
         phaseLabel, acting, stepText,
         at, icon, meta: BP.meta, isHot, pickGroups, banGroups, pickCount, banCount, opText,
         control, inviteUrl, playerBase, copyInvite, seatText, isOnline,

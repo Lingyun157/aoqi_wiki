@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP · 直播</title>
-<link rel="stylesheet" href="live.css?v=19">
+<link rel="stylesheet" href="live.css?v=20">
 </head>
 <body>
 <div id="app" v-cloak class="live">
@@ -29,7 +29,7 @@
       </div>
     </section>
 
-    <section class="boards">
+    <section class="boards" v-if="state.phase !== 'done'">
       <div class="camp side-a" :class="{acting: acting === 'A'}">
         <div class="camp-head">
           <span class="camp-name">A 方 · 选择</span>
@@ -91,6 +91,46 @@
       </div>
     </section>
 
+    <section class="deploy-views" v-else>
+      <div class="deploy-camp side-a">
+        <div class="camp-head">
+          <span class="camp-name">A 方 · 布阵</span>
+          <span class="camp-count">{{ arrCount(state.deploy.A) }} / 7</span>
+        </div>
+        <div class="deploy-grid">
+          <div class="deploy-cell" v-for="i in 9" :key="'da' + i"
+               :class="{filled: at(state.deploy.A, i - 1)}"
+               :style="cardStyle(at(state.deploy.A, i - 1))">
+            <div class="deploy-portrait">
+              <template v-if="at(state.deploy.A, i - 1)">
+                <img :src="portrait(at(state.deploy.A, i - 1))">
+                <span class="portrait-glow"></span>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="deploy-camp side-b">
+        <div class="camp-head">
+          <span class="camp-name">B 方 · 布阵</span>
+          <span class="camp-count">{{ arrCount(state.deploy.B) }} / 7</span>
+        </div>
+        <div class="deploy-grid">
+          <div class="deploy-cell" v-for="i in 9" :key="'db' + i"
+               :class="{filled: at(state.deploy.B, i - 1)}"
+               :style="cardStyle(at(state.deploy.B, i - 1))">
+            <div class="deploy-portrait">
+              <template v-if="at(state.deploy.B, i - 1)">
+                <img :src="portrait(at(state.deploy.B, i - 1))">
+                <span class="portrait-glow"></span>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="live-foot">{{ state.phase === 'done' ? 'BP 结束' : '奥奇传说 · 1v1 BP' }}</div>
   </div>
 
@@ -105,8 +145,8 @@
 <script src="vendor/vue.global.prod.js"></script>
 <script src="../data/pool.js?v=b031be46"></script>
 <script src="categories.js?v=6"></script>
-<script src="rules.js?v=7"></script>
+<script src="rules.js?v=8"></script>
 <script src="common.js?v=7"></script>
-<script src="live.js?v=7"></script>
+<script src="live.js?v=9"></script>
 </body>
 </html>
