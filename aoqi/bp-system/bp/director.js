@@ -27,26 +27,6 @@
       const urgent = computed(() => running.value && clockSec.value <= 20);
       const clockText = computed(() => BP.fmtClock(clockSec.value));
       const turn = computed(() => R.currentTurn(state.value));
-      function icon(c) { return c && c.icon ? '../assets/icons/' + c.icon : ''; }
-      // 当前回合当前槽位高亮：turn.op.slot 与 side/action 匹配
-      function isHot(side, action, slot) {
-        const t = turn.value;
-        return !!t && t.side === side && t.action === action && !!t.op && t.op.slot === slot;
-      }
-      // 三类槽位分组（扁平数组下标：龙尊0/1，通灵2，其他3/4/5/6）
-      const pickGroups = [
-        { key: 'dragon', label: '龙尊', slots: [0, 1] },
-        { key: 'spirit', label: '通灵', slots: [2] },
-        { key: 'other', label: '其他', slots: [3, 4, 5, 6] }
-      ];
-      const banGroups = [
-        { key: 'dragon', label: '龙尊', slots: [0, 1] },
-        { key: 'spirit', label: '通灵', slots: [2] },
-        { key: 'other', label: '其他', slots: [3, 4, 5] }
-      ];
-      function arrCount(arr) { return (arr || []).filter(x => x != null).length; }
-      function pickCount(side) { return arrCount(state.value.pick[side]); }
-      function banCount(side) { return arrCount(state.value.ban[side]); }
       // 回合/步骤文案
       function opText(t) {
         if (!t) return '';
@@ -109,11 +89,6 @@
         const text = String(l.text).replace(/\b(\d{3,5})\b/g, (m, id) => (BP.CHAR[id] ? BP.CHAR[id].displayName : m));
         return time + '  ' + text;
       }));
-
-      function at(arr, i) {
-        const id = arr[i];
-        return id != null ? BP.CHAR[id] : null;
-      }
 
       function say(msg) {
         toast.value = msg;
@@ -241,10 +216,9 @@
         state, room, keys, clockSec, toast, joined, turn,
         running, canAct, canPause, bothReady, urgent, clockText, statusText, feed,
         phaseLabel, acting, stepText,
-        at, icon, meta: BP.meta, isHot, pickGroups, banGroups, pickCount, banCount, opText,
-        control, inviteUrl, playerBase, copyInvite, seatText, isOnline,
+        opText, control, inviteUrl, playerBase, copyInvite, seatText, isOnline,
         liveUrl, copyLive, openLive
       };
     }
-  }).component('pet-card', BP.petCard).mount('#app');
+  }).mount('#app');
 })();

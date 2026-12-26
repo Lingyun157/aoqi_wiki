@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP · 导播</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div id="app" v-cloak class="page">
@@ -71,70 +71,6 @@
 
   <p class="status">{{ statusText }}</p>
 
-  <section class="stage stage-director">
-    <div class="camp side-a" :class="{acting: acting === 'A'}">
-      <div class="camp-head">
-        <span class="camp-name">A 方 · 选择</span>
-        <span class="camp-count">{{ pickCount('A') }} / 7</span>
-      </div>
-      <div class="pick-groups">
-        <div class="pick-group" v-for="g in pickGroups" :key="'pag' + g.key">
-          <div class="group-label">{{ g.label }}</div>
-          <div class="pick-grid">
-            <div class="pick-cell" v-for="slot in g.slots" :key="'pa' + slot"
-                 :class="{filled: at(state.pick.A, slot), hot: isHot('A','pick',slot)}">
-              <div class="pick-face">
-                <img v-if="at(state.pick.A, slot) && at(state.pick.A, slot).icon" :src="icon(at(state.pick.A, slot))">
-              </div>
-              <div class="pick-nm">{{ at(state.pick.A, slot) ? at(state.pick.A, slot).displayName : '' }}</div>
-              <div class="pick-el">{{ meta(at(state.pick.A, slot)) }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="ban-label"><span>禁用</span><span>{{ banCount('A') }} / 6</span></div>
-      <div class="ban-group" v-for="g in banGroups" :key="'bag' + g.key">
-        <span class="group-label">{{ g.label }}</span>
-        <div class="ban-box">
-          <div class="ban-cell" v-for="slot in g.slots" :key="'ba' + slot" :class="{filled: at(state.ban.A, slot)}">
-            <img v-if="at(state.ban.A, slot) && at(state.ban.A, slot).icon" :src="icon(at(state.ban.A, slot))">
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="camp side-b" :class="{acting: acting === 'B'}">
-      <div class="camp-head">
-        <span class="camp-name">B 方 · 选择</span>
-        <span class="camp-count">{{ pickCount('B') }} / 7</span>
-      </div>
-      <div class="pick-groups">
-        <div class="pick-group" v-for="g in pickGroups" :key="'pbg' + g.key">
-          <div class="group-label">{{ g.label }}</div>
-          <div class="pick-grid">
-            <div class="pick-cell" v-for="slot in g.slots" :key="'pb' + slot"
-                 :class="{filled: at(state.pick.B, slot), hot: isHot('B','pick',slot)}">
-              <div class="pick-face">
-                <img v-if="at(state.pick.B, slot) && at(state.pick.B, slot).icon" :src="icon(at(state.pick.B, slot))">
-              </div>
-              <div class="pick-nm">{{ at(state.pick.B, slot) ? at(state.pick.B, slot).displayName : '' }}</div>
-              <div class="pick-el">{{ meta(at(state.pick.B, slot)) }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="ban-label"><span>禁用</span><span>{{ banCount('B') }} / 6</span></div>
-      <div class="ban-group" v-for="g in banGroups" :key="'bbg' + g.key">
-        <span class="group-label">{{ g.label }}</span>
-        <div class="ban-box">
-          <div class="ban-cell" v-for="slot in g.slots" :key="'bb' + slot" :class="{filled: at(state.ban.B, slot)}">
-            <img v-if="at(state.ban.B, slot) && at(state.ban.B, slot).icon" :src="icon(at(state.ban.B, slot))">
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="toolbar score-toolbar">
     <span class="score-label">计分板</span>
     <button class="btn score-a" @click="control('scoreA')">A 方 +1</button>
@@ -154,7 +90,7 @@
     <button class="btn" @click="control('reset')">重置</button>
   </section>
 
-  <section class="feed">
+  <section class="feed" v-if="feed.length">
     <div v-for="(l, i) in feed" :key="i">{{ l }}</div>
   </section>
 
@@ -166,6 +102,6 @@
 <script src="categories.js?v=6"></script>
 <script src="rules.js?v=9"></script>
 <script src="common.js?v=7"></script>
-<script src="director.js?v=9"></script>
+<script src="director.js?v=10"></script>
 </body>
 </html>
