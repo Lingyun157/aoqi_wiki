@@ -10,9 +10,10 @@
  *     9 右ban其他1      10 左ban其他1+2   11 右ban其他2+3     12 左ban其他3
  *     13 右pick其他1    14 左pick其他1+2  15 右pick其他2+3    16 左pick其他3+4
  *     17 右pick其他4
- *   BP 结束后进入独立布阵阶段（120s，3×3 九宫格）。
+ *   选择即入阵：每 pick 一只精灵立即填入己方 3×3 九宫格第一个空位，
+ *   选手可在 BP 全程随时拖拽调整己方阵型，双方实时同步；无独立布阵阶段。
  *
- * 阶段：idle → ban/pick（随当前回合交替）→ deploy → done
+ * 阶段：idle → ban/pick（随当前回合交替）→ done
  */
 (function (root, factory) {
   const api = factory();
@@ -141,9 +142,9 @@
     next.step++;
     next.sub = 0;
     if (next.step >= ORDER.length) {
-      next.phase = 'deploy';
-      startTimer(next, 'deploy', DEPLOY_DURATION, now);
-      next.log.push({ t: now, text: (note || '') + 'BP 完成，进入布阵阶段（120s）' });
+      next.phase = 'done';
+      next.timer.running = false;
+      next.log.push({ t: now, text: (note || '') + 'BP 完成，双方阵容已就位' });
       return;
     }
     const nt = ORDER[next.step];
@@ -182,6 +183,15 @@
 
     next[action][side][op.slot] = isSkip ? null : num;
     if (isSkip && action === 'pick') next.skipped[side][op.cat] = true;
+    // 选择即入阵：每选一只精灵立即填入己方 3×3 阵型第一个空位，
+    // 已手动调位的格位保持不变（选几只就布几只）
+    if (action === 'pick' && !isSkip) {
+      const board = next.deploy[side];
+      if (!board.includes(num)) {
+        const free = board.indexOf(null);
+        if (free >= 0) board[free] = num;
+      }
+    }
 
     const who = side === 'A' ? '左' : '右';
     const verb = action === 'ban' ? '禁用' : '选择';
@@ -235,7 +245,7 @@
     return okSide('A') && okSide('B');
   }
   function placeDeploy(s, side, id, index, now) {
-    if (s.phase !== 'deploy') return { ok: false, error: '当前不处于布阵阶段', state: s };
+    if (s.phase === 'idle') return { ok: false, error: '比赛尚未开始', state: s };
     if (side !== 'A' && side !== 'B') return { ok: false, error: '无效阵营', state: s };
     const num = Number(id), idx = Number(index);
     if (!s.pick[side].filter(x => x != null).includes(num)) return { ok: false, error: '该精灵不在己方已选阵容', state: s };
@@ -248,13 +258,9 @@
     board[idx] = num;
     next.version++;
     next.updatedAt = now;
-    if (deployReady(next)) {
-      next.phase = 'done';
-      next.timer.running = false;
-      next.log.push({ t: now, text: '双方布阵完成，BP 结束' });
-    }
     return { ok: true, state: next };
   }
+  // 兼容旧调用：把已选但未入阵的精灵补齐到空位
   function autoDeploy(s, now) {
     const next = clone(s);
     for (const side of ['A', 'B']) {
@@ -267,11 +273,9 @@
         board[slot++] = id;
       }
     }
-    next.phase = 'done';
-    next.timer.running = false;
+    if (next.phase === 'deploy') { next.phase = 'done'; next.timer.running = false; }
     next.version++;
     next.updatedAt = now;
-    next.log.push({ t: now, text: '布阵超时，剩余精灵自动填入' });
     return { ok: true, state: next };
   }
 

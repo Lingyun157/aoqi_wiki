@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP · 导播</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="app" v-cloak class="page">
@@ -151,19 +151,7 @@
             @click="control('start')">开始</button>
     <button class="btn" :disabled="!canPause" @click="control(running ? 'pause' : 'resume')">{{ running ? '暂停' : '继续' }}</button>
     <button class="btn" :disabled="!canAct" @click="control('skip')">跳过</button>
-    <button class="btn" :disabled="!canAct" @click="control('toDeploy')">布阵</button>
     <button class="btn" @click="control('reset')">重置</button>
-  </section>
-
-  <section class="boards" v-if="isDeploy">
-    <div class="board-block" v-for="s in ['A','B']" :key="s + 'board'">
-      <div class="board-title">{{ s }} 方布阵</div>
-      <div class="board">
-        <div class="cell" v-for="i in 9" :key="s + 'c' + i">
-          <pet-card :pet="at(state.deploy[s], i - 1)"></pet-card>
-        </div>
-      </div>
-    </div>
   </section>
 
   <section class="feed">
@@ -176,8 +164,8 @@
 <script src="vendor/vue.global.prod.js"></script>
 <script src="../data/pool.js?v=b031be46"></script>
 <script src="categories.js?v=6"></script>
-<script src="rules.js?v=8"></script>
+<script src="rules.js?v=9"></script>
 <script src="common.js?v=7"></script>
-<script src="director.js?v=8"></script>
+<script src="director.js?v=9"></script>
 </body>
 </html>

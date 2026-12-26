@@ -30,7 +30,7 @@
       const opp = computed(() => (side.value === 'A' ? 'B' : 'A'));
       const roomCode = computed(() => code.value || '—');
       const running = computed(() => !!state.value.timer && state.value.timer.running);
-      const isDeploy = computed(() => state.value.phase === 'deploy' || state.value.phase === 'done');
+      const isDone = computed(() => state.value.phase === 'done');
       const urgent = computed(() => running.value && clockSec.value <= 20);
       const clockText = computed(() => BP.fmtClock(clockSec.value));
       const turn = computed(() => R.currentTurn(state.value));
@@ -47,8 +47,7 @@
       const statusText = computed(() => {
         const p = state.value.phase;
         if (p === 'idle') return '等待导播开始';
-        if (p === 'done') return 'BP 已结束';
-        if (p === 'deploy') return '布阵中';
+        if (p === 'done') return 'BP 已结束 · 可继续调整阵型';
         const t = turn.value;
         if (!t) return '';
         if (t.side === side.value) return '轮到你 · ' + opText.value + '（回合 ' + (state.value.step + 1) + '/17）';
@@ -75,8 +74,6 @@
           (!sp || BP.hasSpecial(p, sp))
         ).reverse();
       });
-      const bench = computed(() => state.value.pick[side.value].filter(id => id != null && !state.value.deploy[side.value].includes(id)));
-
       function at(arr, i) {
         const id = arr[i];
         return id != null ? BP.CHAR[id] : null;
@@ -234,7 +231,7 @@
 
       return {
         BP, joined, roomInput, gateMsg, state, side, opp, roomCode, query, element, specialTab, selected, overCell, toast,
-        running, isDeploy, urgent, clockText, statusText, myTurn, used, elements, filtered, bench, specialTabs: BP.SPECIAL_TABS,
+        running, isDone, urgent, clockText, statusText, myTurn, used, elements, filtered, specialTabs: BP.SPECIAL_TABS,
         cat, catLabel, canSkip, opText, pickGroups, banGroups, pickCount, banCount,
         at, enter, pick, skip, onDrag, drop, tapCell
       };

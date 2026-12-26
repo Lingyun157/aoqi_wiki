@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP · 直播</title>
-<link rel="stylesheet" href="live.css?v=28">
+<link rel="stylesheet" href="live.css?v=29">
 </head>
 <body>
 <div id="app" v-cloak class="live">
@@ -72,6 +72,18 @@
             </div>
           </div>
         </div>
+        <div class="live-formation">
+          <div class="live-formation-grid">
+            <div class="live-formation-cell" v-for="i in 9" :key="'fa' + i"
+                 :class="{filled: at(state.deploy.A, i - 1)}"
+                 :style="deployStyle(at(state.deploy.A, i - 1), i)">
+              <template v-if="at(state.deploy.A, i - 1)">
+                <img :src="portrait(at(state.deploy.A, i - 1))">
+                <span class="portrait-glow"></span>
+              </template>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="camp side-b" :class="{acting: acting === 'B'}">
@@ -101,6 +113,18 @@
                  :data-slot="'ban-B-' + slot" :class="{filled: at(state.ban.B, slot)}">
               <img v-if="at(state.ban.B, slot)" :src="icon(at(state.ban.B, slot))">
               <img class="ban-lock" v-if="at(state.ban.B, slot)" src="../assets/ban-lock.svg?v=1">
+            </div>
+          </div>
+        </div>
+        <div class="live-formation">
+          <div class="live-formation-grid">
+            <div class="live-formation-cell" v-for="i in 9" :key="'fb' + i"
+                 :class="{filled: at(state.deploy.B, i - 1)}"
+                 :style="deployStyle(at(state.deploy.B, i - 1), i)">
+              <template v-if="at(state.deploy.B, i - 1)">
+                <img :src="portrait(at(state.deploy.B, i - 1))">
+                <span class="portrait-glow"></span>
+              </template>
             </div>
           </div>
         </div>
@@ -176,8 +200,8 @@
 <script src="vendor/vue.global.prod.js"></script>
 <script src="../data/pool.js?v=b031be46"></script>
 <script src="categories.js?v=6"></script>
-<script src="rules.js?v=8"></script>
+<script src="rules.js?v=9"></script>
 <script src="common.js?v=7"></script>
-<script src="live.js?v=15"></script>
+<script src="live.js?v=16"></script>
 </body>
 </html>

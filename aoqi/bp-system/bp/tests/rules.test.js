@@ -105,14 +105,34 @@ while (R.currentTurn(s)) {
   atomic++;
 }
 assert.strictEqual(atomic, 26, '原子操作数应为 2+2+2+1+ ... = 26');
-assert.strictEqual(s.phase,'deploy');
+assert.strictEqual(s.phase,'done');
 assert.strictEqual(s.step,17);
 assert.strictEqual(R.currentTurn(s),null);
-assert.strictEqual(R.remaining(s,now),120);
+assert.strictEqual(s.timer.running,false);
 assert.strictEqual(s.pick.A.filter(x=>x!=null).length,7);
 assert.strictEqual(s.pick.B.filter(x=>x!=null).length,7);
 assert.strictEqual(s.ban.A.filter(x=>x!=null).length,6);
 assert.strictEqual(s.ban.B.filter(x=>x!=null).length,6);
+// 选择即入阵：每方 7 只已选精灵全部自动进入 3×3 阵型
+for (const side of ['A','B']) {
+  const picks = s.pick[side].filter(x=>x!=null).sort((a,b)=>a-b);
+  const placed = s.deploy[side].filter(x=>x!=null).sort((a,b)=>a-b);
+  assert.deepStrictEqual(placed, picks, side + ' 方已选精灵应全部入阵');
+}
+
+// 选 2 只即布 2 只：BP 过程中阵型数量与已选数量始终同步
+let inc = R.start(R.initialState(), now).state;
+let pickCount = 0;
+while (R.currentTurn(inc)) {
+  const t = R.currentTurn(inc);
+  const prevPicks = inc.pick[t.side].filter(x=>x!=null).length;
+  inc = R.applyAction(inc, t.side, t.action, nextId(t.op.cat), now, pools).state;
+  if (t.action === 'pick') {
+    pickCount++;
+    assert.strictEqual(inc.pick[t.side].filter(x=>x!=null).length, prevPicks + 1);
+    assert.strictEqual(inc.deploy[t.side].filter(x=>x!=null).length, prevPicks + 1, '选几只就布几只');
+  }
+}
 
 // 槽位落位正确：龙尊=0/1，通灵=2，其他=3/4/5/6
 for (const side of ['A','B']) {
@@ -166,18 +186,26 @@ assert(sk.ok,'通灵pick可跳过');
 let s5 = R.start(R.initialState(), now).state;
 assert.strictEqual(R.applyAction(s5,'A','ban',null,now,pools).ok,false,'ban不能跳过');
 
-// 布阵：7只放入九宫格
+// BP 进行中即可调整阵型：选第 1 只即入阵，随后可拖到任意格
+let sm = R.start(R.initialState(), now).state;
+while (R.currentTurn(sm) && sm.step < 4) {
+  const t = R.currentTurn(sm);
+  sm = R.applyAction(sm, t.side, t.action, nextId(t.op.cat), now, pools).state;
+}
+const t5 = R.currentTurn(sm);
+assert.strictEqual(t5.side,'A');
+const firstPicked = nextId(t5.op.cat);
+sm = R.applyAction(sm,'A','pick',firstPicked,now,pools).state;
+assert.strictEqual(sm.deploy.A[0],firstPicked,'选第1只即入阵第1格');
+const moved = R.placeDeploy(sm,'A',firstPicked,4,now);
+assert.strictEqual(moved.ok,true,'BP 进行中即可调整阵型');
+assert.strictEqual(moved.state.deploy.A[0],null);
+assert.strictEqual(moved.state.deploy.A[4],firstPicked);
+
 let s6 = R.start(R.initialState(), now).state;
 while (R.currentTurn(s6)) {
   const t = R.currentTurn(s6);
   s6 = R.applyAction(s6,t.side,t.action,nextId(t.op.cat),now,pools).state;
-}
-for (const side of ['A','B']) {
-  s6.pick[side].filter(x=>x!=null).forEach((pid,i)=>{
-    const res = R.placeDeploy(s6, side, pid, i, now);
-    assert(res.ok, res.error);
-    s6 = res.state;
-  });
 }
 assert.strictEqual(s6.phase,'done');
 assert.strictEqual(s6.timer.running,false);
@@ -217,9 +245,10 @@ while (R.currentTurn(s8b) && guard++ < 30) {
   assert(r.ok, r.error);
   s8b = r.state;
 }
-assert.strictEqual(s8b.phase,'deploy');
+assert.strictEqual(s8b.phase,'done');
 assert.strictEqual(s8b.ban.A.filter(x=>x!=null).length + s8b.ban.B.filter(x=>x!=null).length, 0);
 assert.strictEqual(s8b.pick.A.filter(x=>x!=null).length + s8b.pick.B.filter(x=>x!=null).length, 0);
+assert.strictEqual(s8b.deploy.A.filter(x=>x!=null).length + s8b.deploy.B.filter(x=>x!=null).length, 0, '超时未选不应入阵');
 
 // 自动布阵
 let s9 = R.start(R.initialState(), now).state;

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP · 选手</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="app" v-cloak class="page">
@@ -43,6 +43,22 @@
           <span class="side-name">{{ side }} 方</span>
           <span class="side-count">{{ pickCount(side) }} / 7</span>
         </div>
+        <div class="formation">
+          <div class="formation-title">布阵 · 3 × 3 <span>{{ arrCount(state.deploy[side]) }} / 7</span></div>
+          <div class="board">
+            <div class="cell" v-for="i in 9" :key="'mc' + i"
+                 :class="{over: overCell === i - 1, filled: state.deploy[side][i - 1] != null}"
+                 @dragover.prevent="overCell = i - 1"
+                 @dragleave="overCell = null"
+                 @drop.prevent="drop($event, i - 1)"
+                 @click="tapCell(i - 1)">
+              <pet-card :pet="at(state.deploy[side], i - 1)"
+                        :drag="state.deploy[side][i - 1] != null"
+                        :selected="selected !== null && selected === state.deploy[side][i - 1]"
+                        @dragstart="onDrag($event, at(state.deploy[side], i - 1))"></pet-card>
+            </div>
+          </div>
+        </div>
         <div class="mini-groups">
           <div class="mini-group" v-for="g in pickGroups" :key="'mpg' + g.key">
             <span class="mini-label">{{ g.label }}</span>
@@ -63,6 +79,15 @@
           <span class="side-name">{{ opp }} 方</span>
           <span class="side-count">{{ pickCount(opp) }} / 7</span>
         </div>
+        <div class="formation">
+          <div class="formation-title">布阵 · 3 × 3 <span>{{ arrCount(state.deploy[opp]) }} / 7</span></div>
+          <div class="board readonly">
+            <div class="cell" v-for="i in 9" :key="'oc' + i"
+                 :class="{filled: state.deploy[opp][i - 1] != null}">
+              <pet-card :pet="at(state.deploy[opp], i - 1)"></pet-card>
+            </div>
+          </div>
+        </div>
         <div class="mini-groups">
           <div class="mini-group" v-for="g in pickGroups" :key="'opg' + g.key">
             <span class="mini-label">{{ g.label }}</span>
@@ -79,7 +104,7 @@
       </div>
     </section>
 
-    <section class="pool" v-if="!isDeploy">
+    <section class="pool" v-if="!isDone">
       <div class="pool-cat" v-if="cat">
         <span class="pool-cat-tag">{{ catLabel }}池</span>
         <span class="pool-cat-hint">{{ opText }}</span>
@@ -103,34 +128,6 @@
       </div>
     </section>
 
-    <section class="deploy" v-else>
-      <div class="board-block">
-        <div class="board-title">布阵 · 3 × 3</div>
-        <div class="board">
-          <div class="cell" v-for="i in 9" :key="'c' + i"
-               :class="{over: overCell === i - 1, filled: state.deploy[side][i - 1] != null}"
-               @dragover.prevent="overCell = i - 1"
-               @dragleave="overCell = null"
-               @drop.prevent="drop($event, i - 1)"
-               @click="tapCell(i - 1)">
-            <pet-card :pet="at(state.deploy[side], i - 1)"
-                      :drag="state.deploy[side][i - 1] != null"
-                      :selected="selected !== null && selected === state.deploy[side][i - 1]"
-                      @dragstart="onDrag($event, at(state.deploy[side], i - 1))"></pet-card>
-          </div>
-        </div>
-      </div>
-      <div class="bench-block">
-        <div class="board-title">待布阵</div>
-        <div class="bench">
-          <pet-card v-for="id in bench" :key="id" :pet="BP.CHAR[id]" drag
-                    :selected="selected === id"
-                    @click="selected = id"
-                    @dragstart="onDrag($event, BP.CHAR[id])"></pet-card>
-        </div>
-      </div>
-    </section>
-
     <div class="toast" v-if="toast">{{ toast }}</div>
   </template>
 </div>
@@ -138,8 +135,8 @@
 <script src="vendor/vue.global.prod.js"></script>
 <script src="../data/pool.js?v=b031be46"></script>
 <script src="categories.js?v=6"></script>
-<script src="rules.js?v=8"></script>
+<script src="rules.js?v=9"></script>
 <script src="common.js?v=7"></script>
-<script src="player.js?v=6"></script>
+<script src="player.js?v=7"></script>
 </body>
 </html>

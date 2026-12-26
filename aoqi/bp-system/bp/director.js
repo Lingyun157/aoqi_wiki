@@ -24,7 +24,6 @@
       const running = computed(() => !!state.value.timer && state.value.timer.running);
       const canAct = computed(() => state.value.phase === 'ban' || state.value.phase === 'pick');
       const canPause = computed(() => !['idle', 'done'].includes(state.value.phase));
-      const isDeploy = computed(() => state.value.phase === 'deploy' || state.value.phase === 'done');
       const urgent = computed(() => running.value && clockSec.value <= 20);
       const clockText = computed(() => BP.fmtClock(clockSec.value));
       const turn = computed(() => R.currentTurn(state.value));
@@ -80,7 +79,6 @@
           return '双方已就位 · 等待开始';
         }
         if (p === 'done') return 'BP 已结束';
-        if (p === 'deploy') return '布阵中';
         const t = turn.value;
         if (!t) return '';
         return opText(t) + ' · 回合 ' + (state.value.step + 1) + ' / 17';
@@ -90,7 +88,6 @@
         if (p === 'idle') return '准备阶段';
         if (p === 'ban') return '禁用阶段';
         if (p === 'pick') return '选择阶段';
-        if (p === 'deploy') return '布阵阶段';
         if (p === 'done') return '已完成';
         return String(p).toUpperCase();
       });
@@ -103,7 +100,6 @@
       const stepText = computed(() => {
         const p = state.value.phase;
         if (p === 'idle' || p === 'done') return '';
-        if (p === 'deploy') return '布阵 · 120s';
         return '回合 ' + (state.value.step + 1) + ' / 17';
       });
       const feed = computed(() => state.value.log.slice(-12).reverse().map(l => {
@@ -243,7 +239,7 @@
 
       return {
         state, room, keys, clockSec, toast, joined, turn,
-        running, canAct, canPause, isDeploy, bothReady, urgent, clockText, statusText, feed,
+        running, canAct, canPause, bothReady, urgent, clockText, statusText, feed,
         phaseLabel, acting, stepText,
         at, icon, meta: BP.meta, isHot, pickGroups, banGroups, pickCount, banCount, opText,
         control, inviteUrl, playerBase, copyInvite, seatText, isOnline,

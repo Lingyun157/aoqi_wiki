@@ -357,6 +357,17 @@ body::after{
 .bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 20px}
 .boards{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px}
 .boards .board-block{max-width:none}
+/* 选手端实时阵型：选择即入阵，己方可拖拽/点击调位，对手只读实时同步 */
+.formation{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--hair)}
+.formation-title{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:10px}
+.formation-title span{font-size:12px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.formation .board{gap:8px}
+.formation .cell{aspect-ratio:1.35;border-radius:var(--r-md);padding:4px}
+.formation .cell .pet .face{height:84%}
+.formation .cell:not(.filled){cursor:default;opacity:.62}
+.formation .cell:not(.filled):hover{transform:none;box-shadow:0 0 0 1px var(--hair) inset}
+.formation .board.readonly .cell{cursor:default}
+.formation .board.readonly .cell:hover{transform:none;box-shadow:0 0 0 1px var(--hair) inset}
 
 /* ---------- 记录 ---------- */
 .feed{

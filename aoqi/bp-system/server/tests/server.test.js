@@ -98,13 +98,18 @@ function openStream(port, urlPath) {
   assert.strictEqual(first.room.joined.A, true);
   ok('SSE 首帧返回房间快照');
 
-  // 7. 导播开始
+  // 7. 双方在线才可开始；建立 A/B 选手 SSE 后导播开始
+  const earlyStart = await call(dPort, 'POST', '/api/room/' + code + '/control', { token: dToken, cmd: 'start' });
+  assert.strictEqual(earlyStart.status, 400);
+  const streamA = await openStream(pPort, '/api/room/' + code + '/stream?token=' + aToken);
+  const streamB = await openStream(pPort, '/api/room/' + code + '/stream?token=' + bToken);
+  await new Promise(r => setTimeout(r, 100));
   const started = await call(dPort, 'POST', '/api/room/' + code + '/control', { token: dToken, cmd: 'start' });
   assert.strictEqual(started.status, 200);
   assert.strictEqual(started.json.state.phase, 'ban');
-  const pushed = await stream.next();
-  assert.strictEqual(pushed.state.phase, 'ban');
-  ok('导播开始 BP 并实时推送到客户端');
+  let pushed = await stream.next();
+  while (pushed.state.phase !== 'ban') pushed = await stream.next();
+  ok('双方在线后导播开始 BP 并实时推送到客户端');
 
   // 8. 选手不能越权控制
   const illegal = await call(pPort, 'POST', '/api/room/' + code + '/control', { token: aToken, cmd: 'reset' });
@@ -135,33 +140,38 @@ function openStream(port, urlPath) {
         if (res.status !== 400) throw new Error('意外状态 ' + res.status);
       }
       assert.ok(done, '类别 ' + op.cat + ' 无可用精灵');
+      // 选择即入阵：每选一只立即入阵，选几只就布几只
+      if (turn.action === 'pick') {
+        const cur = (await call(dPort, 'GET', '/api/room/' + code + '/state?token=' + dToken)).json.state;
+        const picks = cur.pick[turn.side].filter(x => x != null).length;
+        const placed = cur.deploy[turn.side].filter(x => x != null).length;
+        assert.strictEqual(placed, picks, 'BP 进行中阵型数量应与已选数量一致');
+      }
     }
   }
   const afterBp = await call(dPort, 'GET', '/api/room/' + code + '/state?token=' + dToken);
-  assert.strictEqual(afterBp.json.state.phase, 'deploy');
+  assert.strictEqual(afterBp.json.state.phase, 'done');
   assert.strictEqual(afterBp.json.state.pick.A.filter(x => x != null).length, 7);
   assert.strictEqual(afterBp.json.state.pick.B.filter(x => x != null).length, 7);
-  ok('17 回合 BP 走完自动进入布阵阶段');
+  assert.strictEqual(afterBp.json.state.deploy.A.filter(x => x != null).length, 7);
+  assert.strictEqual(afterBp.json.state.deploy.B.filter(x => x != null).length, 7);
+  ok('17 回合 BP 走完直接结束，已选精灵全部自动入阵');
 
-  // 11. 布阵：不能放对方精灵
+  // 11. 阵型调整：不能放对方精灵
   const wrongPet = await call(pPort, 'POST', '/api/room/' + code + '/deploy', {
     token: aToken, id: afterBp.json.state.pick.B[0], index: 0
   });
   assert.strictEqual(wrongPet.status, 400);
   ok('不能把对方精灵放进己方阵型');
 
-  // 12. 双方布阵完成 → 结束
-  const st = afterBp.json.state;
-  for (const side of ['A', 'B']) {
-    const tok = side === 'A' ? aToken : bToken;
-    for (let i = 0; i < 7; i++) {
-      const res = await call(pPort, 'POST', '/api/room/' + code + '/deploy', { token: tok, id: st.pick[side][i], index: i });
-      assert.strictEqual(res.status, 200);
-    }
-  }
-  const done = await call(dPort, 'GET', '/api/room/' + code + '/state?token=' + dToken);
-  assert.strictEqual(done.json.state.phase, 'done');
-  ok('双方布阵完成后 BP 结束');
+  // 12. 选手可随时调整己方阵型，双方实时同步
+  const firstA = afterBp.json.state.deploy.A[0];
+  const moved = await call(pPort, 'POST', '/api/room/' + code + '/deploy', { token: aToken, id: firstA, index: 8 });
+  assert.strictEqual(moved.status, 200);
+  assert.strictEqual(moved.json.state.deploy.A[8], firstA);
+  const bView = await call(pPort, 'GET', '/api/room/' + code + '/state?token=' + bToken);
+  assert.strictEqual(bView.json.state.deploy.A[8], firstA, '对方应实时看到 A 方阵型调整');
+  ok('选手调整己方阵型后双方实时同步');
 
   // 13. 重置后可再来一局，席位保留
   const reset = await call(dPort, 'POST', '/api/room/' + code + '/control', { token: dToken, cmd: 'reset' });
@@ -184,26 +194,21 @@ function openStream(port, urlPath) {
   assert.ok((await playerPage.text()).includes('player.js'));
   ok('两个端口分别提供导播端与选手端页面');
 
-  // 16. 超时由服务端推进（选手端全部掉线也不影响）
+  // 16. 超时由服务端逐回合推进，留空不选也不入阵（选手端掉线亦不影响）
   const { rooms } = require('../server.js');
   await call(dPort, 'POST', '/api/room/' + code + '/control', { token: dToken, cmd: 'start' });
-  const before = rooms.get(code).state;
-  assert.strictEqual(before.step, 0);
-  rooms.get(code).state.timer.deadline = Date.now() - 1;
-  await new Promise(r => setTimeout(r, 600));
+  assert.strictEqual(rooms.get(code).state.step, 0);
+  for (let i = 0; i < 30 && rooms.get(code).state.phase !== 'done'; i++) {
+    rooms.get(code).state.timer.deadline = Date.now() - 1;
+    await new Promise(r => setTimeout(r, 300));
+  }
   const afterTimeout = await call(dPort, 'GET', '/api/room/' + code + '/state?token=' + dToken);
-  assert.strictEqual(afterTimeout.json.state.phase, 'deploy');
-  assert.strictEqual(afterTimeout.json.state.pick.A.length, 7);
-  assert.strictEqual(afterTimeout.json.state.pick.B.length, 7);
-  ok('BP 计时到期后由服务端自动补完并进入布阵');
-
-  // 17. 布阵超时自动入位
-  rooms.get(code).state.timer.deadline = Date.now() - 1;
-  await new Promise(r => setTimeout(r, 600));
-  const afterDeploy = await call(dPort, 'GET', '/api/room/' + code + '/state?token=' + dToken);
-  assert.strictEqual(afterDeploy.json.state.phase, 'done');
-  assert.strictEqual(afterDeploy.json.state.deploy.A.filter(x => x != null).length, 7);
-  ok('布阵计时到期后剩余精灵自动入位');
+  assert.strictEqual(afterTimeout.json.state.phase, 'done');
+  assert.strictEqual(afterTimeout.json.state.pick.A.filter(x => x != null).length, 0);
+  assert.strictEqual(afterTimeout.json.state.pick.B.filter(x => x != null).length, 0);
+  assert.strictEqual(afterTimeout.json.state.deploy.A.filter(x => x != null).length, 0);
+  assert.strictEqual(afterTimeout.json.state.deploy.B.filter(x => x != null).length, 0);
+  ok('BP 计时到期后由服务端逐回合留空推进并直接结束，不自动补选');
 
   // 18. 导播端实时收到选手加入/在线状态（回归：此前界面无逐席显示）
   const live = await call(dPort, 'POST', '/api/room');

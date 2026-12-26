@@ -126,7 +126,7 @@ function broadcast(room, except) {
 
 /* 服务端推进：计时到期统一处理，客户端不需要各自判断。
  * BP 超时 → 当前回合直接不选/不禁用（留空）并进入下一回合计时；
- * 布阵超时 → 剩余精灵自动入位以完成阵型。 */
+ * 选择即入阵，17 回合结束直接进入 done，无独立布阵阶段。 */
 function tick() {
   const now = Date.now();
   for (const room of rooms.values()) {

@@ -128,7 +128,6 @@
       // 时间条与计时器同源：按当前阶段总时长换算剩余百分比
       const totalSec = computed(() => {
         const p = state.value.phase;
-        if (p === 'deploy') return R.DEPLOY_DURATION;
         if (p === 'ban' || p === 'pick') return R.STEP_DURATION;
         return 0;
       });
@@ -140,7 +139,6 @@
         if (p === 'idle') return '准备阶段';
         if (p === 'ban') return '禁用阶段';
         if (p === 'pick') return '选择阶段';
-        if (p === 'deploy') return '布阵阶段';
         if (p === 'done') return 'BP 结束';
         return String(p).toUpperCase();
       });
@@ -153,7 +151,6 @@
       const stepText = computed(() => {
         const p = state.value.phase;
         if (p === 'idle' || p === 'done') return '';
-        if (p === 'deploy') return '布阵 · 120s';
         return '回合 ' + (state.value.step + 1) + ' / 17';
       });
 
