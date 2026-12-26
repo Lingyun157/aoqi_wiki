@@ -232,7 +232,7 @@
       return {
         BP, joined, roomInput, gateMsg, state, side, opp, roomCode, query, element, specialTab, selected, overCell, toast,
         running, isDone, urgent, clockText, statusText, myTurn, used, elements, filtered, specialTabs: BP.SPECIAL_TABS,
-        cat, catLabel, canSkip, opText, pickGroups, banGroups, pickCount, banCount,
+        cat, catLabel, canSkip, opText, pickGroups, banGroups, arrCount, pickCount, banCount,
         at, enter, pick, skip, onDrag, drop, tapCell
       };
     }
