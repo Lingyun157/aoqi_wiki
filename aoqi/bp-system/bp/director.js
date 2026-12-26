@@ -105,16 +105,11 @@
         clockSec.value = clock.remaining(data.state);
       }
 
-      // 跨网：与导播端共用一条公网地址，选手端在 /p；本地：仍用选手端口
+      // 选手端始终与导播端同源 /p（单端口 unified 模式，本机/局域网/公网一致）
       function playerBase() {
         const pub = (host.value.publicUrl || '').replace(/\/$/, '');
         if (pub) return pub + '/p';
-        // 通过公网域名访问时，直接用当前来源，保证两端同一地址
-        const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-        if (!local) return location.origin + '/p';
-        // 本机访问：局域网用选手端口
-        const ip = host.value.primaryIp || location.hostname;
-        return 'http://' + ip + ':' + host.value.playerPort + '/';
+        return location.origin + '/p';
       }
       function inviteUrl(side) {
         return playerBase() + '?room=' + room.value.code + '&side=' + side;
