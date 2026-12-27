@@ -25,13 +25,19 @@ assert.strictEqual(C.categoryOf({ id: 6481, job: '神平衡' }), 'other');
 assert.strictEqual(C.isSpiritJob({ job: '幻元师', specialJobs: [] }), false, '纯幻元师不算通灵师');
 assert.strictEqual(C.isSpiritJob({ job: '幻元师', specialJobs: ['通灵师'] }), true, '带通灵师标记的幻元师算通灵师');
 
-// 用真实 197 池校验：同形态只留 id 最大的黑金版，旧形态排除
+// 用真实 201 池校验：同形态只留 id 最大的黑金版，旧形态排除
 const realPool = require('../../data/characters.json');
 const realPools = C.buildPools(realPool);
-assert.strictEqual(realPool.length, 197);
+assert.strictEqual(realPool.length, 201);
 assert.strictEqual(realPools.dragon.size, 17);
-assert.strictEqual(realPools.spirit.size, 15, '通灵池应为15只黑金版');
-assert.strictEqual(realPools.all.size + realPools.excluded.size, 197, '三池+排除覆盖全部角色');
+assert.strictEqual(realPools.spirit.size, 16, '通灵池应为16只黑金版');
+assert.strictEqual(realPools.all.size + realPools.excluded.size, 201, '三池+排除覆盖全部角色');
+// 所有入池精灵必须具备高清方形头像与竖版半身像
+const fs = require('fs');
+for (const c of realPool) {
+  assert.ok(c.icon && fs.existsSync('assets/icons/' + c.icon), '缺少头像: ' + c.id + ' ' + c.displayName);
+  assert.ok(fs.existsSync('assets/portraits/' + c.id + '.webp'), '缺少半身像: ' + c.id + ' ' + c.displayName);
+}
 const groups = {};
 realPool.filter(c => C.isSpiritJob(c)).forEach(c => {
   const k = C.spiritBaseName(c);

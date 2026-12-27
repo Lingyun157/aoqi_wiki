@@ -14,15 +14,21 @@
   bp-system/data/characters.json     正式角色池（去旧版、按名字去重）
   bp-system/data/characters_all.json 完整条目（含旧版/重复形态，带标记）
   bp-system/data/pool.js            供静态预览页直接引用的数据
-  bp-system/assets/icons/*           复制过来的头像文件
+  bp-system/assets/icons/*           256×256 高清方形头像（优先由 assets/portraits 裁切生成）
 """
 
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from collections import defaultdict
+
+# 本地 ffmpeg：优先 PATH，其次 D 盘固定安装（确保不占用 C 盘）
+FFMPEG = os.environ.get('FFMPEG') or shutil.which('ffmpeg') or r'D:\ffmpeg\ffmpeg-8.0.1-essentials_build\bin\ffmpeg.exe'
+if not os.path.isfile(FFMPEG):
+    FFMPEG = ''
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BP_ROOT = os.path.dirname(HERE)
@@ -129,6 +135,19 @@ def parse_special_jobs(raw):
 
 # 官网图标库缺失、改用 BWIKI 高清立绘补充的精灵（图标已放入 assets/icons/）
 MANUAL_ICON_IDS = {7722, 7740, 7745, 7748, 7752, 7758, 9998}
+
+
+def make_hd_icon(portrait_path, dst_path):
+    """从 200×476 竖版半身像裁出顶部正方形脸部区域，放大为 256×256 高清 WebP 头像。"""
+    if not FFMPEG:
+        return False
+    cmd = [
+        FFMPEG, '-y', '-loglevel', 'error', '-i', portrait_path,
+        '-vf', r'crop=iw:min(iw\,ih):0:0,scale=256:256:flags=lanczos',
+        '-c:v', 'libwebp', '-quality', '92', dst_path
+    ]
+    res = subprocess.run(cmd, capture_output=True)
+    return res.returncode == 0 and os.path.isfile(dst_path) and os.path.getsize(dst_path) > 0
 
 
 def find_icon(race_id):
@@ -250,13 +269,29 @@ def main():
         if os.path.isfile(fpath) and fname.lower().endswith(('.webp', '.png')):
             os.remove(fpath)
 
+    portraits_dir = os.path.join(BP_ROOT, 'assets', 'portraits')
     copied = 0
+    hd_from_portrait = 0
     for entry, src in all_entries:
-        if src and entry['icon']:
+        rid = entry['id']
+        icon_name = f'{rid}.webp'
+        dst = os.path.join(icons_dir, icon_name)
+        portrait = os.path.join(portraits_dir, icon_name)
+        if os.path.isfile(portrait) and make_hd_icon(portrait, dst):
+            entry['icon'] = icon_name
+            entry['hasIcon'] = True
+            hd_from_portrait += 1
+            copied += 1
+        elif src and entry['icon']:
             dst = os.path.join(icons_dir, entry['icon'])
             if not os.path.isfile(dst):
                 shutil.copy2(src, dst)
             copied += 1
+
+    # 同步最终图标字段到去重后的正式池（canonical 是早先的浅拷贝）
+    icon_map = {e['id']: (e['icon'], e['hasIcon']) for e, _ in all_entries}
+    for entry in pool:
+        entry['icon'], entry['hasIcon'] = icon_map[entry['id']]
 
     with open(os.path.join(data_dir, 'characters_all.json'), 'w', encoding='utf-8') as f:
         json.dump([e for e, _ in all_entries], f, ensure_ascii=False, indent=2)
@@ -269,6 +304,7 @@ def main():
         'byEra': {era: sum(1 for e in pool if e['era'] == era) for era in ERA_PREFIXES},
         'withIcon': sum(1 for e in pool if e['hasIcon']),
         'iconCopied': copied,
+        'hdFromPortrait': hd_from_portrait,
     }
     with open(os.path.join(data_dir, 'pool.js'), 'w', encoding='utf-8') as f:
         f.write('window.BP_POOL = ')
