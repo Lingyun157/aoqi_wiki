@@ -31,6 +31,89 @@
       let flashTimer = null;
       const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+      /* ---------- 龙尊专属出场动画预设（素材由用户放入 assets/dragon-intro/） ----------
+       * 命名优先级：{精灵ID}.webp / .webm / .mp4 / .gif → dragon-intro.webp / .webm / .mp4 / .gif
+       * 找不到任何素材时返回 false，playSpotlight 原样执行既有中央登场演出（降档保持不变）。
+       */
+      const INTRO_DIR = '../assets/dragon-intro/';
+      const INTRO_EXTS = [
+        { ext: 'webp', video: false },
+        { ext: 'webm', video: true },
+        { ext: 'mp4', video: true },
+        { ext: 'gif', video: false }
+      ];
+      const introCache = new Map();
+      function introCandidates(id) {
+        const names = [];
+        for (const e of INTRO_EXTS) names.push({ name: String(id) + '.' + e.ext, video: e.video });
+        for (const e of INTRO_EXTS) names.push({ name: 'dragon-intro.' + e.ext, video: e.video });
+        return names.map(x => ({ url: INTRO_DIR + x.name, video: x.video }));
+      }
+      async function loadDragonIntro(id) {
+        if (introCache.has(id)) return introCache.get(id);
+        for (const c of introCandidates(id)) {
+          try {
+            const res = await fetch(c.url, { cache: 'no-store' });
+            if (!res.ok) continue;
+            const type = res.headers.get('content-type') || '';
+            if (!/^(image|video)\//.test(type)) continue;
+            const blob = await res.blob();
+            if (blob.size < 100) continue;
+            const found = { url: URL.createObjectURL(blob), video: c.video };
+            introCache.set(id, found);
+            return found;
+          } catch (e) { /* 探测下一个候选 */ }
+        }
+        introCache.set(id, null);
+        return null;
+      }
+      async function fade(el, from, to, ms) {
+        if (!el || !el.animate) return;
+        const a = el.animate([{ opacity: from }, { opacity: to }],
+          { duration: ms, easing: 'ease', fill: 'forwards' });
+        await a.finished.catch(() => {});
+      }
+      async function playDragonIntro(id) {
+        if (reducedMotion || id == null) return false;
+        const asset = await loadDragonIntro(id);
+        if (!asset) return false;
+        const overlay = document.createElement('div');
+        overlay.className = 'dragon-intro-overlay';
+        const media = document.createElement(asset.video ? 'video' : 'img');
+        if (asset.video) {
+          media.muted = true;
+          media.playsInline = true;
+          media.autoplay = true;
+        }
+        media.src = asset.url;
+        overlay.appendChild(media);
+        document.body.appendChild(overlay);
+        try {
+          await fade(overlay, 0, 1, 180);
+          if (asset.video) {
+            await new Promise((resolve, reject) => {
+              let done = false;
+              const finish = () => { if (done) return; done = true; clearTimeout(timer); resolve(); };
+              const timer = setTimeout(finish, 8000);
+              media.addEventListener('ended', finish, { once: true });
+              media.addEventListener('error', () => {
+                if (done) return; done = true; clearTimeout(timer); reject(new Error('intro video error'));
+              }, { once: true });
+              const p = media.play();
+              if (p && p.catch) p.catch(finish);
+            });
+          } else {
+            await sleep(2400);
+          }
+          await fade(overlay, 1, 0, 260);
+          return true;
+        } catch (e) {
+          return false;
+        } finally {
+          overlay.remove();
+        }
+      }
+
       const STAGE_LABEL = { ban: '禁用阶段', pick: '选择阶段', deploy: '布阵阶段', done: 'BP 结束' };
       function triggerStage(prevPhase, nextPhase) {
         if (prevPhase === nextPhase) return;
@@ -69,21 +152,27 @@
         const target = document.querySelector('[data-slot="' + ev.kind + '-' + ev.side + '-' + ev.slot + '"] ' +
           (ev.kind === 'pick' ? '.pick-portrait' : ''));
         if (!target) return;
+
+        // 0) 龙尊选择：先播专属出场动画；无素材时返回 false，走原登场演出
+        const isDragon = ev.cat === 'dragon';
+        const introPlayed = (ev.kind === 'pick' && isDragon) ? await playDragonIntro(ev.id) : false;
+
         spot.value = ev;
         await nextTick();
         const el = spotlightEl.value;
         const card = el && el.querySelector('.spot-card');
         if (!el || !card || !el.animate) { spot.value = null; return; }
 
-        // 1) 中央放大登场（龙尊更隆重）
-        const isDragon = ev.cat === 'dragon';
-        const enter = el.animate([
-          { opacity: 0, transform: 'translate(-50%,-50%) scale(.42)' },
-          { opacity: 1, transform: 'translate(-50%,-50%) scale(1.08)', offset: .72 },
-          { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }
-        ], { duration: isDragon ? 640 : 520, easing: 'cubic-bezier(.22,.85,.24,1)', fill: 'forwards' });
-        await enter.finished.catch(() => {});
-        await sleep(isDragon ? 520 : 320);
+        // 1) 中央放大登场（龙尊更隆重；专属动画已播时跳过放大，直接衔接飞入槽位）
+        if (!introPlayed) {
+          const enter = el.animate([
+            { opacity: 0, transform: 'translate(-50%,-50%) scale(.42)' },
+            { opacity: 1, transform: 'translate(-50%,-50%) scale(1.08)', offset: .72 },
+            { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }
+          ], { duration: isDragon ? 640 : 520, easing: 'cubic-bezier(.22,.85,.24,1)', fill: 'forwards' });
+          await enter.finished.catch(() => {});
+          await sleep(isDragon ? 520 : 320);
+        }
 
         // 2) 逐渐缩小并平移到对应槽位
         const r = target.getBoundingClientRect();
