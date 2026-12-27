@@ -33,6 +33,7 @@
 
       /* ---------- 龙尊专属出场动画预设（素材由用户放入 assets/dragon-intro/） ----------
        * 命名优先级：{精灵ID}.webp / .webm / .mp4 / .gif → dragon-intro.webp / .webm / .mp4 / .gif
+       * 默认展示 2s（图片与视频一致），淡出后接原有缩小飞入槽位；
        * 找不到任何素材时返回 false，playSpotlight 原样执行既有中央登场演出（降档保持不变）。
        */
       const INTRO_DIR = '../assets/dragon-intro/';
@@ -94,7 +95,7 @@
             await new Promise((resolve, reject) => {
               let done = false;
               const finish = () => { if (done) return; done = true; clearTimeout(timer); resolve(); };
-              const timer = setTimeout(finish, 8000);
+              const timer = setTimeout(finish, 2000);
               media.addEventListener('ended', finish, { once: true });
               media.addEventListener('error', () => {
                 if (done) return; done = true; clearTimeout(timer); reject(new Error('intro video error'));
@@ -103,7 +104,7 @@
               if (p && p.catch) p.catch(finish);
             });
           } else {
-            await sleep(2400);
+            await sleep(2000);
           }
           await fade(overlay, 1, 0, 260);
           return true;
