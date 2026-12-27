@@ -24,6 +24,9 @@
 
   const STEP_DURATION = 60;      // 每回合 1 分钟
   const DEPLOY_DURATION = 120;   // 布阵 2 分钟
+  // 龙尊专属出场动画播放时长：淡入 180ms + 展示 2000ms + 淡出 260ms
+  // 播放期间由服务端冻结倒计时，动画结束后从冻结秒数继续，三端一致
+  const INTRO_PAUSE_MS = 2440;
   const SLOT_LABEL = {
     dragon: ['龙尊1', '龙尊2'],
     spirit: ['通灵1'],
@@ -281,13 +284,35 @@
 
   function remaining(s, now) {
     if (!s.timer.running) return Math.max(0, s.timer.remaining);
+    // 龙尊出场动画期间倒计时冻结，显示暂停前的整秒数
+    if (s.timer.pausedUntil && now < s.timer.pausedUntil) {
+      return Math.max(0, Number.isFinite(s.timer.pausedRemaining) ? s.timer.pausedRemaining : Math.ceil((s.timer.deadline - now) / 1000));
+    }
     return Math.max(0, Math.ceil((s.timer.deadline - now) / 1000));
+  }
+  /* 龙尊专属出场动画触发时暂停计时：冻结当前秒数，并把截止时间整体后移暂停时长。
+   * 同一回合连续触发多只龙尊时暂停窗口顺延叠加，与直播端串行播放一致。 */
+  function pauseIntro(s, now, ms) {
+    if (!s.timer || !s.timer.running) return s;
+    const next = clone(s);
+    const duration = Number(ms) > 0 ? Number(ms) : INTRO_PAUSE_MS;
+    const base = Math.max(now, next.timer.pausedUntil || 0);
+    if (!next.timer.pausedUntil || next.timer.pausedUntil <= now) {
+      next.timer.pausedRemaining = remaining(next, now);
+    }
+    next.timer.pausedUntil = base + duration;
+    next.timer.deadline = next.timer.pausedUntil + next.timer.pausedRemaining * 1000;
+    next.version++;
+    next.updatedAt = now;
+    return next;
   }
   function pause(s, now) {
     if (!s.timer.running) return { ok: false, state: s };
     const next = clone(s);
     next.timer.remaining = remaining(s, now);
     next.timer.running = false;
+    next.timer.pausedUntil = 0;
+    delete next.timer.pausedRemaining;
     next.version++;
     next.updatedAt = now;
     return { ok: true, state: next };
@@ -296,6 +321,8 @@
     if (s.timer.running || !s.timer.deadline) return { ok: false, state: s };
     const next = clone(s);
     startTimer(next, next.timer.scope, next.timer.remaining, now);
+    delete next.timer.pausedUntil;
+    delete next.timer.pausedRemaining;
     next.version++;
     next.updatedAt = now;
     return { ok: true, state: next };
@@ -322,9 +349,9 @@
   }
 
   return {
-    ORDER, STEP_DURATION, DEPLOY_DURATION, BAN_SLOTS, PICK_SLOTS, SLOT_LABEL, slotLabel,
+    ORDER, STEP_DURATION, DEPLOY_DURATION, INTRO_PAUSE_MS, BAN_SLOTS, PICK_SLOTS, SLOT_LABEL, slotLabel,
     initialState, start, reset, currentTurn, usedIds, isUsed, applyAction,
     applyTimeout, autoAction, autoDeploy, handleTimeout, deployReady, placeDeploy,
-    remaining, pause, resume, score, scoreReset, clone
+    remaining, pauseIntro, pause, resume, score, scoreReset, clone
   };
 });

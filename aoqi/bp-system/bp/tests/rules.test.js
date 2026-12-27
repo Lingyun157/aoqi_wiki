@@ -289,4 +289,30 @@ assert.strictEqual(R.score(sc, 'B', -1, now).state.score.B, 0, '分数不应为�
 assert.strictEqual(R.score(sc, 'C', 1, now).ok, false, '无效阵营应拒绝');
 assert.deepStrictEqual(R.scoreReset(sc, now).state.score, { A: 0, B: 0 });
 
+// 龙尊出场动画期间服务端权威暂停计时（180淡入 + 2000展示 + 260淡出）
+assert.strictEqual(R.INTRO_PAUSE_MS, 2440);
+let si = R.start(R.initialState(), now).state;
+const tPause = now + 30000;
+assert.strictEqual(R.remaining(si, tPause), 30);
+si = R.pauseIntro(si, tPause, R.INTRO_PAUSE_MS);
+assert.strictEqual(si.timer.pausedRemaining, 30);
+assert.strictEqual(si.timer.pausedUntil, tPause + 2440);
+assert.strictEqual(si.timer.deadline, tPause + 2440 + 30000);
+assert.strictEqual(R.remaining(si, tPause + 1000), 30, '动画期间倒计时冻结');
+assert.strictEqual(R.remaining(si, tPause + 2400), 30, '动画末尾仍冻结');
+assert.strictEqual(R.remaining(si, tPause + 2440), 30, '动画结束后从冻结值继续');
+assert.strictEqual(R.remaining(si, tPause + 3440), 29, '动画结束后正常递减');
+// 同回合连续两场动画：暂停窗口顺延叠加
+const si2 = R.pauseIntro(si, tPause + 1000, R.INTRO_PAUSE_MS);
+assert.strictEqual(si2.timer.pausedUntil, tPause + 4880);
+assert.strictEqual(si2.timer.pausedRemaining, 30);
+assert.strictEqual(R.remaining(si2, tPause + 4000), 30);
+// 导播手动暂停/恢复应清除动画暂停窗口
+const siPaused = R.pause(si2, tPause + 1000).state;
+assert.strictEqual(siPaused.timer.pausedUntil, 0);
+assert.strictEqual(siPaused.timer.pausedRemaining, undefined);
+const siResumed = R.resume(siPaused, tPause + 60000).state;
+assert.strictEqual(siResumed.timer.pausedUntil, undefined);
+assert.strictEqual(R.remaining(siResumed, tPause + 60000), 30);
+
 console.log('BP rules tests passed (new 17-round rules)');

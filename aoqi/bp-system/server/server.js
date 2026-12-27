@@ -32,6 +32,23 @@ const POOL_IDS = new Set(pool.map(c => c.id));
 // 三池：龙尊 / 通灵 / 其他，BP 按步骤类别校验
 const POOLS = C.buildPools(pool);
 
+/* 龙尊专属出场动画素材探测：与直播端 introCandidates 保持同一优先级与有效阈值 */
+const INTRO_DIR = path.join(ROOT, 'assets', 'dragon-intro');
+const INTRO_EXTS = ['webp', 'webm', 'mp4', 'gif'];
+function hasDragonIntro(id) {
+  const num = Number(id);
+  if (!Number.isFinite(num)) return false;
+  const names = [];
+  for (const e of INTRO_EXTS) names.push(num + '.' + e);
+  for (const e of INTRO_EXTS) names.push('dragon-intro.' + e);
+  return names.some(n => {
+    try {
+      const st = fs.statSync(path.join(INTRO_DIR, n));
+      return st.isFile() && st.size >= 100;
+    } catch (e) { return false; }
+  });
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -390,6 +407,11 @@ async function handleApi(req, res, url) {
       : R.placeDeploy(room.state, who.side, body.id, body.index, now);
     if (!result.ok) return sendJSON(res, 400, { error: result.error });
     room.state = result.state;
+    // 龙尊专属出场动画播放期间冻结倒计时，服务端权威暂停，三端显示一致
+    if (action === 'action' && body.type === 'pick' && body.id != null &&
+        POOLS.dragon.has(Number(body.id)) && hasDragonIntro(body.id)) {
+      room.state = R.pauseIntro(room.state, now, R.INTRO_PAUSE_MS);
+    }
     broadcast(room);
     return sendJSON(res, 200, snapshot(room));
   }
@@ -455,4 +477,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer, rooms, snapshot, applyControl, POOL_IDS, POOLS, ticker, tunnelUrl, ONLINE_PORT };
+module.exports = { createServer, rooms, snapshot, applyControl, POOL_IDS, POOLS, hasDragonIntro, ticker, tunnelUrl, ONLINE_PORT };

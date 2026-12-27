@@ -252,6 +252,45 @@ function openStream(port, urlPath) {
   assert.strictEqual(badViewer.status, 404);
   ok('无效房间号无法换取直播令牌');
 
+  // 20. 龙尊出场动画素材探测与倒计时冻结
+  const S = require('../server.js');
+  const R = require('../../bp/rules.js');
+  assert.strictEqual(S.hasDragonIntro(6591), true, '6591 有专属动画素材');
+  assert.strictEqual(S.hasDragonIntro(6645), false, '6645 无专属动画素材');
+  assert.strictEqual(R.INTRO_PAUSE_MS, 2440);
+  {
+    const rr = await call(dPort, 'POST', '/api/room');
+    const rc = rr.json.code, rd = rr.json.token;
+    const rA = await call(dPort, 'POST', '/api/joinByRoom', { code: rc, side: 'A' });
+    const rB = await call(dPort, 'POST', '/api/joinByRoom', { code: rc, side: 'B' });
+    const sA = await openStream(dPort, '/api/room/' + rc + '/stream?token=' + rA.json.token);
+    const sB = await openStream(dPort, '/api/room/' + rc + '/stream?token=' + rB.json.token);
+    assert.strictEqual((await call(dPort, 'POST', '/api/room/' + rc + '/control', { token: rd, cmd: 'start' })).status, 200);
+    const ds = [...POOLS.dragon].filter(x => x !== 6591 && x !== 6645);
+    const ss = [...POOLS.spirit];
+    const seq = [
+      ['A','ban',ds[0]], ['B','ban',ds[1]], ['B','ban',ds[2]],
+      ['A','ban',ds[3]], ['A','ban',ss[0]], ['B','ban',ss[1]]
+    ];
+    for (const [side, type, id] of seq) {
+      const tok = side === 'A' ? rA.json.token : rB.json.token;
+      assert.strictEqual((await call(pPort, 'POST', '/api/room/' + rc + '/action', { token: tok, type, id })).status, 200);
+    }
+    const res = await call(pPort, 'POST', '/api/room/' + rc + '/action', {
+      token: rA.json.token, type: 'pick', id: 6591
+    });
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.json.state.pick.A[0], 6591);
+    const tm = res.json.state.timer;
+    assert.strictEqual(tm.pausedRemaining, 60, '暂停时应冻结当前整秒数');
+    assert.ok(tm.pausedUntil > Date.now(), '动画期间截止时间处于暂停窗口');
+    assert.strictEqual(tm.deadline, tm.pausedUntil + 60000, '倒计时截止时间整体后移 2.44s');
+    assert.strictEqual(R.remaining(res.json.state, tm.pausedUntil - 500), 60, '动画中倒计时不减');
+    assert.strictEqual(R.remaining(res.json.state, tm.pausedUntil + 1500), 59, '动画后从冻结值继续');
+    sA.close(); sB.close();
+  }
+  ok('龙尊动画播放期间服务端冻结倒计时并顺延截止时间');
+
   stream.close();
   director.close();
   player.close();

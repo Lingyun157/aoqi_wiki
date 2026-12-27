@@ -34,8 +34,12 @@
       /* ---------- 龙尊专属出场动画预设（素材由用户放入 assets/dragon-intro/） ----------
        * 命名优先级：{精灵ID}.webp / .webm / .mp4 / .gif → dragon-intro.webp / .webm / .mp4 / .gif
        * 默认展示 2s（图片与视频一致），淡出后接原有缩小飞入槽位；
+       * 淡入+展示+淡出总时长与 BP.R.INTRO_PAUSE_MS 一致，服务端据此冻结倒计时；
        * 找不到任何素材时返回 false，playSpotlight 原样执行既有中央登场演出（降档保持不变）。
        */
+      const INTRO_FADE_IN = 180;
+      const INTRO_HOLD = 2000;
+      const INTRO_FADE_OUT = 260;
       const INTRO_DIR = '../assets/dragon-intro/';
       const INTRO_EXTS = [
         { ext: 'webp', video: false },
@@ -90,12 +94,12 @@
         overlay.appendChild(media);
         document.body.appendChild(overlay);
         try {
-          await fade(overlay, 0, 1, 180);
+          await fade(overlay, 0, 1, INTRO_FADE_IN);
           if (asset.video) {
             await new Promise((resolve, reject) => {
               let done = false;
               const finish = () => { if (done) return; done = true; clearTimeout(timer); resolve(); };
-              const timer = setTimeout(finish, 2000);
+              const timer = setTimeout(finish, INTRO_HOLD);
               media.addEventListener('ended', finish, { once: true });
               media.addEventListener('error', () => {
                 if (done) return; done = true; clearTimeout(timer); reject(new Error('intro video error'));
@@ -104,9 +108,9 @@
               if (p && p.catch) p.catch(finish);
             });
           } else {
-            await sleep(2000);
+            await sleep(INTRO_HOLD);
           }
-          await fade(overlay, 1, 0, 260);
+          await fade(overlay, 1, 0, INTRO_FADE_OUT);
           return true;
         } catch (e) {
           return false;
